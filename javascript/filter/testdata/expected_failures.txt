@@ -1,0 +1,5 @@
+# Conformance tests that the TypeScript implementation fails.
+#
+# Each line holds one test ID, which is the suite and the test name joined by a
+# slash. A listed test must fail. When it passes, the conformance runner reports
+# an error until you remove the line. This list must be empty at every release.

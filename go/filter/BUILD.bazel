@@ -1,0 +1,52 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "filter",
+    srcs = [
+        "error.go",
+        "filter.go",
+        "lexer.go",
+        "node.go",
+        "parser.go",
+        "printer.go",
+    ],
+    importpath = "github.com/kon72/aip160/go/filter",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "filter_test",
+    size = "small",
+    srcs = [
+        "conformance_test.go",
+        "filter_test.go",
+        "fuzz_test.go",
+        "printer_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":filter",
+        "//conformance",
+        "//go/internal/tree",
+        "@com_github_google_go_cmp//cmp",
+        "@com_github_google_go_cmp//cmp/cmpopts",
+    ],
+)
+
+# The differential test in //conformance replays these inputs.
+filegroup(
+    name = "fuzz_corpus",
+    srcs = glob(["testdata/fuzz/**"]),
+    visibility = ["//conformance:__pkg__"],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]),
+    visibility = ["//:__subpackages__"],
+)

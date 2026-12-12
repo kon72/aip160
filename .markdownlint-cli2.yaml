@@ -1,0 +1,55 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+# Configuration for markdownlint-cli2, which formats and checks the Markdown
+# files. The rules encode the Google Markdown style guide,
+# https://google.github.io/styleguide/docguide/style.html.
+
+# Without arguments, the tool checks every Markdown file that the root
+# .gitignore file does not exclude.
+globs:
+  - '**/*.md'
+
+# The tool reads only the root .gitignore file. With `true`, each run searches
+# the tree for more .gitignore files, and that search follows the bazel-* links
+# into the output tree of Bazel.
+gitignore: '.gitignore'
+
+# The `/bazel-*` rule of .gitignore removes files from the result, but the tool
+# still walks those links when it expands the globs. This entry keeps the tool
+# out of them.
+ignores:
+  - 'bazel-*/**'
+
+config:
+  default: true
+  # Headings use the ATX style.
+  MD003:
+    style: atx
+  # Unordered lists use asterisks.
+  MD004:
+    style: asterisk
+  # Nested lists indent by 4 columns.
+  MD007:
+    indent: 4
+  # A line has at most 80 columns, code blocks included. The guide exempts
+  # tables and headings. The rule itself exempts a line whose overflow has no
+  # whitespace, such as a long URL.
+  MD013:
+    line_length: 80
+    code_block_line_length: 80
+    headings: false
+    tables: false
+  # Ordered lists use real numbers.
+  MD029:
+    style: ordered
+  # List text starts 4 columns after the start of the marker.
+  MD030:
+    ul_single: 3
+    ul_multi: 3
+    ol_single: 2
+    ol_multi: 2
+  # HTML is only for the explicit targets before headings.
+  MD033:
+    allowed_elements:
+      - a

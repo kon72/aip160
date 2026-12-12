@@ -1,0 +1,225 @@
+{
+  "suite": "parse/values",
+  "tests": [
+    {
+      "name": "has_text",
+      "rules": ["VALUE-1"],
+      "filter": "m:foo",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 5,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "m"},
+          "comparator": ":",
+          "argument": {"kind": "text", "start": 2, "end": 5, "value": "foo"}
+        }
+      }
+    },
+    {
+      "name": "has_asterisk",
+      "rules": ["VALUE-1"],
+      "filter": "m.foo:*",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {
+            "kind": "member",
+            "start": 0,
+            "end": 5,
+            "value": {"kind": "text", "start": 0, "end": 1, "value": "m"},
+            "fields": [{"kind": "text", "start": 2, "end": 5, "value": "foo"}]
+          },
+          "comparator": ":",
+          "argument": {"kind": "text", "start": 6, "end": 7, "value": "*"}
+        }
+      }
+    },
+    {
+      "name": "has_number",
+      "rules": ["VALUE-1"],
+      "filter": "r.foo:42",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 8,
+          "comparable": {
+            "kind": "member",
+            "start": 0,
+            "end": 5,
+            "value": {"kind": "text", "start": 0, "end": 1, "value": "r"},
+            "fields": [{"kind": "text", "start": 2, "end": 5, "value": "foo"}]
+          },
+          "comparator": ":",
+          "argument": {"kind": "text", "start": 6, "end": 8, "value": "42"}
+        }
+      }
+    },
+    {
+      "name": "asterisk_in_string",
+      "rules": ["VALUE-2"],
+      "filter": "a = \"*.foo\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 11,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 11,
+            "value": "*.foo"
+          }
+        }
+      }
+    },
+    {
+      "name": "unicode_escape_of_asterisk",
+      "rules": ["VALUE-2"],
+      "filter": "a = \"\\u002A.foo\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 16,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 16,
+            "value": "*.foo"
+          }
+        }
+      }
+    },
+    {
+      "name": "asterisk_as_member_value",
+      "rules": ["VALUE-2"],
+      "filter": "a = *.foo",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "member",
+            "start": 4,
+            "end": 9,
+            "value": {"kind": "text", "start": 4, "end": 5, "value": "*"},
+            "fields": [{"kind": "text", "start": 6, "end": 9, "value": "foo"}]
+          }
+        }
+      }
+    },
+    {
+      "name": "true_is_text",
+      "rules": ["VALUE-3"],
+      "filter": "a = true",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 8,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 8, "value": "true"}
+        }
+      }
+    },
+    {
+      "name": "null_is_text",
+      "rules": ["VALUE-3"],
+      "filter": "a = null",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 8,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 8, "value": "null"}
+        }
+      }
+    },
+    {
+      "name": "false_is_text",
+      "rules": ["VALUE-3"],
+      "filter": "a = false",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 9, "value": "false"}
+        }
+      }
+    },
+    {
+      "name": "timestamp_in_quotes",
+      "rules": ["VALUE-4"],
+      "filter": "a = \"2012-04-21T11:30:00-04:00\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 31,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 31,
+            "value": "2012-04-21T11:30:00-04:00"
+          }
+        }
+      }
+    },
+    {
+      "name": "timestamp_without_quotes",
+      "rules": ["VALUE-4"],
+      "filter": "a = 2012-04-21T11:30:00-04:00",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 17, "end": 18}
+    },
+    {
+      "name": "date_without_quotes",
+      "rules": ["VALUE-4"],
+      "filter": "a < 2012-04-21",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 14,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "<",
+          "argument": {
+            "kind": "text",
+            "start": 4,
+            "end": 14,
+            "value": "2012-04-21"
+          }
+        }
+      }
+    }
+  ]
+}

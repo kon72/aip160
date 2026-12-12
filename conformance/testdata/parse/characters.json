@@ -1,0 +1,384 @@
+{
+  "suite": "parse/characters",
+  "tests": [
+    {
+      "name": "invalid_utf8_byte",
+      "rules": ["CHAR-1"],
+      "filterUtf8": "61 FF 62",
+      "error": {"code": "INVALID_ENCODING", "start": 1, "end": 2}
+    },
+    {
+      "name": "lone_high_surrogate",
+      "rules": ["CHAR-1"],
+      "filterUtf16": "0061 D800 0062",
+      "error": {"code": "INVALID_ENCODING", "start": 1, "end": 2}
+    },
+    {
+      "name": "supplementary_character_in_text",
+      "rules": ["CHAR-1"],
+      "filter": "a😀b",
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 0, "end": 3, "value": "a😀b"}
+      }
+    },
+    {
+      "name": "lone_low_surrogate",
+      "rules": ["CHAR-1"],
+      "filterUtf16": "DC00 0061",
+      "error": {"code": "INVALID_ENCODING", "start": 0, "end": 1}
+    },
+    {
+      "name": "utf8_encoded_surrogate",
+      "rules": ["CHAR-1"],
+      "filterUtf8": "61 ED A0 80 62",
+      "error": {"code": "INVALID_ENCODING", "start": 1, "end": 2}
+    },
+    {
+      "name": "overlong_utf8_sequence",
+      "rules": ["CHAR-1"],
+      "filterUtf8": "61 C0 AF 62",
+      "error": {"code": "INVALID_ENCODING", "start": 1, "end": 2}
+    },
+    {
+      "name": "truncated_utf8_sequence",
+      "rules": ["CHAR-1"],
+      "filterUtf8": "61 F0 9F 98",
+      "error": {"code": "INVALID_ENCODING", "start": 1, "end": 2}
+    },
+    {
+      "name": "invalid_utf8_byte_in_string",
+      "rules": ["CHAR-1"],
+      "filterUtf8": "22 61 FF 62 22",
+      "error": {"code": "INVALID_ENCODING", "start": 2, "end": 3}
+    },
+    {
+      "name": "lone_surrogate_in_string",
+      "rules": ["CHAR-1"],
+      "filterUtf16": "0022 0061 D800 0062 0022",
+      "error": {"code": "INVALID_ENCODING", "start": 2, "end": 3}
+    },
+    {
+      "name": "two_lone_low_surrogates",
+      "rules": ["CHAR-1"],
+      "filterUtf16": "DC00 DC00",
+      "error": {"code": "INVALID_ENCODING", "start": 0, "end": 1}
+    },
+    {
+      "name": "last_code_point_in_text",
+      "rules": ["CHAR-1"],
+      "filter": "a\uDBFF\uDFFFb",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "text",
+          "start": 0,
+          "end": 3,
+          "value": "a\uDBFF\uDFFFb"
+        }
+      }
+    },
+    {
+      "name": "tab_between_texts",
+      "rules": ["CHAR-2"],
+      "filter": "a\tb",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 3,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {"kind": "text", "start": 2, "end": 3, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "carriage_return_line_feed_and_tab",
+      "rules": ["CHAR-2"],
+      "filter": "a\r\nAND\tb",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 8,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {"kind": "text", "start": 7, "end": 8, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "run_of_mixed_whitespace",
+      "rules": ["CHAR-2"],
+      "filter": "a \t b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 5,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {"kind": "text", "start": 4, "end": 5, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "no_break_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u00A0b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "ideographic_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u3000b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "byte_order_mark_at_start",
+      "rules": ["CHAR-3"],
+      "filter": "\uFEFFa",
+      "error": {"code": "INVALID_CHARACTER", "start": 0, "end": 1}
+    },
+    {
+      "name": "no_break_space_in_string",
+      "rules": ["CHAR-3"],
+      "filter": "a = \"a\u00A0b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 9,
+            "value": "a\u00A0b"
+          }
+        }
+      }
+    },
+    {
+      "name": "line_tabulation",
+      "rules": ["CHAR-3", "CHAR-4"],
+      "filter": "a\u000Bb",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "form_feed",
+      "rules": ["CHAR-3", "CHAR-4"],
+      "filter": "a\u000Cb",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "ogham_space_mark",
+      "rules": ["CHAR-3"],
+      "filter": "a\u1680b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "en_quad",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2000b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "em_quad",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2001b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "en_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2002b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "em_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2003b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "three_per_em_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2004b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "four_per_em_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2005b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "six_per_em_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2006b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "figure_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2007b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "punctuation_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2008b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "thin_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2009b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "hair_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u200Ab",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "line_separator",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2028b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "paragraph_separator",
+      "rules": ["CHAR-3"],
+      "filter": "a\u2029b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "narrow_no_break_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u202Fb",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "medium_mathematical_space",
+      "rules": ["CHAR-3"],
+      "filter": "a\u205Fb",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "null_character",
+      "rules": ["CHAR-4"],
+      "filter": "a\u0000b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "delete_at_end",
+      "rules": ["CHAR-4"],
+      "filter": "a\u007F",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "next_line",
+      "rules": ["CHAR-3", "CHAR-4"],
+      "filter": "a\u0085b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "backspace",
+      "rules": ["CHAR-4"],
+      "filter": "a\u0008b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "shift_out",
+      "rules": ["CHAR-4"],
+      "filter": "a\u000Eb",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "last_c0_control",
+      "rules": ["CHAR-4"],
+      "filter": "a\u001Fb",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "first_c1_control",
+      "rules": ["CHAR-4"],
+      "filter": "a\u0080b",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "last_c1_control",
+      "rules": ["CHAR-4"],
+      "filter": "a\u009Fb",
+      "error": {"code": "INVALID_CHARACTER", "start": 1, "end": 2}
+    },
+    {
+      "name": "zero_width_space",
+      "rules": ["CHAR-5"],
+      "filter": "a\u200Bb",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "text",
+          "start": 0,
+          "end": 3,
+          "value": "a\u200Bb"
+        }
+      }
+    },
+    {
+      "name": "zero_width_non_joiner",
+      "rules": ["CHAR-5"],
+      "filter": "a\u200Cb",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "text",
+          "start": 0,
+          "end": 3,
+          "value": "a\u200Cb"
+        }
+      }
+    },
+    {
+      "name": "replacement_character",
+      "rules": ["CHAR-5"],
+      "filter": "a\uFFFDb",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "text",
+          "start": 0,
+          "end": 3,
+          "value": "a\uFFFDb"
+        }
+      }
+    },
+    {
+      "name": "right_to_left_override",
+      "rules": ["CHAR-5"],
+      "filter": "a\u202Eb",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "text",
+          "start": 0,
+          "end": 3,
+          "value": "a\u202Eb"
+        }
+      }
+    }
+  ]
+}

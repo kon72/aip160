@@ -1,0 +1,451 @@
+{
+  "suite": "parse/expressions",
+  "tests": [
+    {
+      "name": "or_binds_tighter_than_and",
+      "rules": ["EXPR-1"],
+      "filter": "a AND b OR c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 12,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {
+              "kind": "or",
+              "start": 6,
+              "end": 12,
+              "operands": [
+                {"kind": "text", "start": 6, "end": 7, "value": "b"},
+                {"kind": "text", "start": 11, "end": 12, "value": "c"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "sequence_binds_tighter_than_and",
+      "rules": ["EXPR-1"],
+      "filter": "a b AND c AND d",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 15,
+          "operands": [
+            {
+              "kind": "sequence",
+              "start": 0,
+              "end": 3,
+              "operands": [
+                {"kind": "text", "start": 0, "end": 1, "value": "a"},
+                {"kind": "text", "start": 2, "end": 3, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 8, "end": 9, "value": "c"},
+            {"kind": "text", "start": 14, "end": 15, "value": "d"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "or_binds_tighter_than_sequence",
+      "rules": ["EXPR-1"],
+      "filter": "New York Giants OR Yankees",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 26,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 3, "value": "New"},
+            {"kind": "text", "start": 4, "end": 8, "value": "York"},
+            {
+              "kind": "or",
+              "start": 9,
+              "end": 26,
+              "operands": [
+                {"kind": "text", "start": 9, "end": 15, "value": "Giants"},
+                {"kind": "text", "start": 19, "end": 26, "value": "Yankees"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "groups_without_whitespace",
+      "rules": ["EXPR-2"],
+      "filter": "(a)(b)",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 4}
+    },
+    {
+      "name": "group_and_text_without_whitespace",
+      "rules": ["EXPR-2"],
+      "filter": "(a)b",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 4}
+    },
+    {
+      "name": "groups_with_whitespace",
+      "rules": ["EXPR-2"],
+      "filter": "(a) (b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 7,
+          "operands": [
+            {"kind": "text", "start": 1, "end": 2, "value": "a"},
+            {"kind": "text", "start": 5, "end": 6, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "and_without_whitespace",
+      "rules": ["EXPR-3"],
+      "filter": "(a)AND(b)",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 6}
+    },
+    {
+      "name": "or_without_whitespace_before",
+      "rules": ["EXPR-3"],
+      "filter": "(a)OR (b)",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 5}
+    },
+    {
+      "name": "and_with_whitespace",
+      "rules": ["EXPR-3"],
+      "filter": "(a) AND (b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 11,
+          "operands": [
+            {"kind": "text", "start": 1, "end": 2, "value": "a"},
+            {"kind": "text", "start": 9, "end": 10, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "equals_without_whitespace",
+      "rules": ["EXPR-4"],
+      "filter": "package=com.google",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 18,
+          "comparable": {
+            "kind": "text",
+            "start": 0,
+            "end": 7,
+            "value": "package"
+          },
+          "comparator": "=",
+          "argument": {
+            "kind": "member",
+            "start": 8,
+            "end": 18,
+            "value": {"kind": "text", "start": 8, "end": 11, "value": "com"},
+            "fields": [
+              {"kind": "text", "start": 12, "end": 18, "value": "google"}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "whitespace_inside_group",
+      "rules": ["EXPR-4"],
+      "filter": "( a )",
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 2, "end": 3, "value": "a"}
+      }
+    },
+    {
+      "name": "whitespace_inside_argument_list",
+      "rules": ["EXPR-4"],
+      "filter": "regex( m.key , '^.*prod.*$' )",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 29,
+          "name": "regex",
+          "arguments": [
+            {
+              "kind": "member",
+              "start": 7,
+              "end": 12,
+              "value": {"kind": "text", "start": 7, "end": 8, "value": "m"},
+              "fields": [
+                {"kind": "text", "start": 9, "end": 12, "value": "key"}
+              ]
+            },
+            {"kind": "string", "start": 15, "end": 27, "value": "^.*prod.*$"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "whitespace_inside_empty_argument_list",
+      "rules": ["EXPR-4", "CALL-2"],
+      "filter": "call( )",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 7,
+          "name": "call",
+          "arguments": []
+        }
+      }
+    },
+    {
+      "name": "dot_without_whitespace",
+      "rules": ["EXPR-5"],
+      "filter": "a.b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "member",
+          "start": 0,
+          "end": 3,
+          "value": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "fields": [{"kind": "text", "start": 2, "end": 3, "value": "b"}]
+        }
+      }
+    },
+    {
+      "name": "whitespace_around_dot",
+      "rules": ["EXPR-5"],
+      "filter": "a . b",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 2, "end": 3}
+    },
+    {
+      "name": "whitespace_after_dot",
+      "rules": ["EXPR-5"],
+      "filter": "a. b",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 2, "end": 3}
+    },
+    {
+      "name": "whitespace_before_dot",
+      "rules": ["EXPR-5"],
+      "filter": "a .b",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 2, "end": 3}
+    },
+    {
+      "name": "empty_filter",
+      "rules": ["EXPR-6", "TREE-1"],
+      "filter": "",
+      "tree": {"kind": "filter"},
+      "canonical": ""
+    },
+    {
+      "name": "only_whitespace",
+      "rules": ["EXPR-6"],
+      "filter": " ",
+      "tree": {"kind": "filter"}
+    },
+    {
+      "name": "whitespace_around_filter",
+      "rules": ["EXPR-6"],
+      "filter": "\ta\n",
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 1, "end": 2, "value": "a"}
+      }
+    },
+    {
+      "name": "two_comparators",
+      "rules": ["EXPR-7"],
+      "filter": "a = b = c",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 6, "end": 7}
+    },
+    {
+      "name": "group_before_comparator",
+      "rules": ["EXPR-7"],
+      "filter": "(a) = b",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 5}
+    },
+    {
+      "name": "member_before_comparator",
+      "rules": ["EXPR-7"],
+      "filter": "a.b > 42",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 8,
+          "comparable": {
+            "kind": "member",
+            "start": 0,
+            "end": 3,
+            "value": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            "fields": [{"kind": "text", "start": 2, "end": 3, "value": "b"}]
+          },
+          "comparator": ">",
+          "argument": {"kind": "text", "start": 6, "end": 8, "value": "42"}
+        }
+      }
+    },
+    {
+      "name": "call_before_comparator",
+      "rules": ["EXPR-7"],
+      "filter": "call(a) = b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 11,
+          "comparable": {
+            "kind": "call",
+            "start": 0,
+            "end": 7,
+            "name": "call",
+            "arguments": [{"kind": "text", "start": 5, "end": 6, "value": "a"}]
+          },
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 10, "end": 11, "value": "b"}
+        }
+      }
+    },
+    {
+      "name": "group_argument",
+      "rules": ["EXPR-8"],
+      "filter": "a = (b OR c)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "or",
+            "start": 5,
+            "end": 11,
+            "operands": [
+              {"kind": "text", "start": 5, "end": 6, "value": "b"},
+              {"kind": "text", "start": 10, "end": 11, "value": "c"}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "call_argument",
+      "rules": ["EXPR-8"],
+      "filter": "experiment.rollout <= cohort(request.user)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 42,
+          "comparable": {
+            "kind": "member",
+            "start": 0,
+            "end": 18,
+            "value": {
+              "kind": "text",
+              "start": 0,
+              "end": 10,
+              "value": "experiment"
+            },
+            "fields": [
+              {"kind": "text", "start": 11, "end": 18, "value": "rollout"}
+            ]
+          },
+          "comparator": "<=",
+          "argument": {
+            "kind": "call",
+            "start": 22,
+            "end": 42,
+            "name": "cohort",
+            "arguments": [
+              {
+                "kind": "member",
+                "start": 29,
+                "end": 41,
+                "value": {
+                  "kind": "text",
+                  "start": 29,
+                  "end": 36,
+                  "value": "request"
+                },
+                "fields": [
+                  {"kind": "text", "start": 37, "end": 41, "value": "user"}
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "sequence_after_argument",
+      "rules": ["EXPR-8"],
+      "filter": "a = b c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 7,
+          "operands": [
+            {
+              "kind": "restriction",
+              "start": 0,
+              "end": 5,
+              "comparable": {
+                "kind": "text",
+                "start": 0,
+                "end": 1,
+                "value": "a"
+              },
+              "comparator": "=",
+              "argument": {"kind": "text", "start": 4, "end": 5, "value": "b"}
+            },
+            {"kind": "text", "start": 6, "end": 7, "value": "c"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty_group",
+      "rules": ["EXPR-9"],
+      "filter": "()",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 1, "end": 2}
+    },
+    {
+      "name": "group_of_whitespace",
+      "rules": ["EXPR-9"],
+      "filter": "( )",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 2, "end": 3}
+    },
+    {
+      "name": "empty_group_argument",
+      "rules": ["EXPR-9"],
+      "filter": "a = ()",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 5, "end": 6}
+    }
+  ]
+}

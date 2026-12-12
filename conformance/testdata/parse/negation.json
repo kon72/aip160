@@ -1,0 +1,529 @@
+{
+  "suite": "parse/negation",
+  "tests": [
+    {
+      "name": "not_keyword",
+      "rules": ["NEG-1"],
+      "filter": "NOT a",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 5,
+          "operator": "NOT",
+          "operand": {"kind": "text", "start": 4, "end": 5, "value": "a"}
+        }
+      }
+    },
+    {
+      "name": "not_before_group",
+      "rules": ["NEG-1"],
+      "filter": "NOT (a OR b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 12,
+          "operator": "NOT",
+          "operand": {
+            "kind": "or",
+            "start": 5,
+            "end": 11,
+            "operands": [
+              {"kind": "text", "start": 5, "end": 6, "value": "a"},
+              {"kind": "text", "start": 10, "end": 11, "value": "b"}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "not_without_whitespace",
+      "rules": ["NEG-1"],
+      "filter": "NOTa",
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 0, "end": 4, "value": "NOTa"}
+      }
+    },
+    {
+      "name": "not_alone",
+      "rules": ["NEG-1"],
+      "filter": "NOT",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 0, "end": 3}
+    },
+    {
+      "name": "minus_sign",
+      "rules": ["NEG-2"],
+      "filter": "-a",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 2,
+          "operator": "-",
+          "operand": {"kind": "text", "start": 1, "end": 2, "value": "a"}
+        }
+      }
+    },
+    {
+      "name": "minus_before_restriction",
+      "rules": ["NEG-2"],
+      "filter": "-file:\".java\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 13,
+          "operator": "-",
+          "operand": {
+            "kind": "restriction",
+            "start": 1,
+            "end": 13,
+            "comparable": {
+              "kind": "text",
+              "start": 1,
+              "end": 5,
+              "value": "file"
+            },
+            "comparator": ":",
+            "argument": {
+              "kind": "string",
+              "start": 6,
+              "end": 13,
+              "value": ".java"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "whitespace_after_minus",
+      "rules": ["NEG-2"],
+      "filter": "- a",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 1, "end": 2}
+    },
+    {
+      "name": "two_minus_signs",
+      "rules": ["NEG-3"],
+      "filter": "--a",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 1, "end": 2}
+    },
+    {
+      "name": "two_not_keywords",
+      "rules": ["NEG-3"],
+      "filter": "NOT NOT a",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 7}
+    },
+    {
+      "name": "not_then_minus",
+      "rules": ["NEG-3"],
+      "filter": "NOT -a",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 5}
+    },
+    {
+      "name": "minus_then_not",
+      "rules": ["NEG-3"],
+      "filter": "-NOT a",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 1, "end": 4}
+    },
+    {
+      "name": "not_inside_group_after_not",
+      "rules": ["NEG-3"],
+      "filter": "NOT (NOT a)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 11,
+          "operator": "NOT",
+          "operand": {
+            "kind": "not",
+            "start": 5,
+            "end": 10,
+            "operator": "NOT",
+            "operand": {"kind": "text", "start": 9, "end": 10, "value": "a"}
+          }
+        }
+      }
+    },
+    {
+      "name": "minus_inside_group_after_minus",
+      "rules": ["NEG-3"],
+      "filter": "-(-a)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 5,
+          "operator": "-",
+          "operand": {
+            "kind": "not",
+            "start": 2,
+            "end": 4,
+            "operator": "-",
+            "operand": {"kind": "text", "start": 3, "end": 4, "value": "a"}
+          }
+        }
+      }
+    },
+    {
+      "name": "minus_covers_restriction",
+      "rules": ["NEG-4"],
+      "filter": "-a = b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 6,
+          "operator": "-",
+          "operand": {
+            "kind": "restriction",
+            "start": 1,
+            "end": 6,
+            "comparable": {
+              "kind": "text",
+              "start": 1,
+              "end": 2,
+              "value": "a"
+            },
+            "comparator": "=",
+            "argument": {"kind": "text", "start": 5, "end": 6, "value": "b"}
+          }
+        }
+      }
+    },
+    {
+      "name": "not_covers_restriction",
+      "rules": ["NEG-4"],
+      "filter": "NOT a = b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 9,
+          "operator": "NOT",
+          "operand": {
+            "kind": "restriction",
+            "start": 4,
+            "end": 9,
+            "comparable": {
+              "kind": "text",
+              "start": 4,
+              "end": 5,
+              "value": "a"
+            },
+            "comparator": "=",
+            "argument": {"kind": "text", "start": 8, "end": 9, "value": "b"}
+          }
+        }
+      }
+    },
+    {
+      "name": "not_binds_tighter_than_or",
+      "rules": ["NEG-4"],
+      "filter": "NOT a OR b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "or",
+          "start": 0,
+          "end": 10,
+          "operands": [
+            {
+              "kind": "not",
+              "start": 0,
+              "end": 5,
+              "operator": "NOT",
+              "operand": {"kind": "text", "start": 4, "end": 5, "value": "a"}
+            },
+            {"kind": "text", "start": 9, "end": 10, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "minus_before_number",
+      "rules": ["NEG-5"],
+      "filter": "-30",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 3,
+          "operator": "-",
+          "operand": {"kind": "text", "start": 1, "end": 3, "value": "30"}
+        }
+      }
+    },
+    {
+      "name": "not_before_number",
+      "rules": ["NEG-5"],
+      "filter": "NOT 30",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 6,
+          "operator": "NOT",
+          "operand": {"kind": "text", "start": 4, "end": 6, "value": "30"}
+        }
+      }
+    },
+    {
+      "name": "negative_number_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = -30",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 7, "value": "-30"}
+        }
+      }
+    },
+    {
+      "name": "negative_decimal_argument",
+      "rules": ["NEG-6"],
+      "filter": "a >= -2.4",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": ">=",
+          "argument": {
+            "kind": "member",
+            "start": 5,
+            "end": 9,
+            "value": {"kind": "text", "start": 5, "end": 7, "value": "-2"},
+            "fields": [{"kind": "text", "start": 8, "end": 9, "value": "4"}]
+          }
+        }
+      }
+    },
+    {
+      "name": "negative_number_in_call",
+      "rules": ["NEG-6"],
+      "filter": "call(-1)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 8,
+          "name": "call",
+          "arguments": [{"kind": "text", "start": 5, "end": 7, "value": "-1"}]
+        }
+      }
+    },
+    {
+      "name": "negative_zero_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = -0",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 6,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 6, "value": "-0"}
+        }
+      }
+    },
+    {
+      "name": "negative_nine_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = -9",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 6,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 6, "value": "-9"}
+        }
+      }
+    },
+    {
+      "name": "negation_in_group_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = (-30)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "not",
+            "start": 5,
+            "end": 8,
+            "operator": "-",
+            "operand": {"kind": "text", "start": 6, "end": 8, "value": "30"}
+          }
+        }
+      }
+    },
+    {
+      "name": "minus_before_text_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = -b",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 5}
+    },
+    {
+      "name": "minus_before_arabic_indic_digit_in_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = -\u0663",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 5}
+    },
+    {
+      "name": "minus_before_slash_in_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = -/",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 5}
+    },
+    {
+      "name": "minus_before_whitespace_in_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = - 30",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 5}
+    },
+    {
+      "name": "minus_alone_as_argument",
+      "rules": ["NEG-6"],
+      "filter": "a = -",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 5}
+    },
+    {
+      "name": "not_call",
+      "rules": ["NEG-7"],
+      "filter": "NOT(a)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 6,
+          "name": "NOT",
+          "arguments": [{"kind": "text", "start": 4, "end": 5, "value": "a"}]
+        }
+      }
+    },
+    {
+      "name": "not_before_parenthesis_with_whitespace",
+      "rules": ["NEG-7"],
+      "filter": "NOT (a)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 7,
+          "operator": "NOT",
+          "operand": {"kind": "text", "start": 5, "end": 6, "value": "a"}
+        }
+      }
+    },
+    {
+      "name": "not_call_with_expression",
+      "rules": ["NEG-7"],
+      "filter": "NOT(a OR b)",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 6, "end": 8}
+    },
+    {
+      "name": "and_call",
+      "rules": ["NEG-7"],
+      "filter": "a AND(b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 8,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {
+              "kind": "call",
+              "start": 2,
+              "end": 8,
+              "name": "AND",
+              "arguments": [
+                {"kind": "text", "start": 6, "end": 7, "value": "b"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "or_call",
+      "rules": ["NEG-7"],
+      "filter": "a OR(b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 7,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {
+              "kind": "call",
+              "start": 2,
+              "end": 7,
+              "name": "OR",
+              "arguments": [
+                {"kind": "text", "start": 5, "end": 6, "value": "b"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "keyword_call_as_argument",
+      "rules": ["NEG-7"],
+      "filter": "a = OR(b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "call",
+            "start": 4,
+            "end": 9,
+            "name": "OR",
+            "arguments": [{"kind": "text", "start": 7, "end": 8, "value": "b"}]
+          }
+        }
+      }
+    }
+  ]
+}

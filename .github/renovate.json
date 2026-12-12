@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    ":semanticCommitType(build)",
+    ":semanticCommitTypeAll(build)",
+    "helpers:disableTypesNodeMajor",
+    "schedule:weekly"
+  ],
+  "osvVulnerabilityAlerts": true,
+  "postUpdateOptions": ["gomodTidy"],
+  "bazel": {
+    "description": "Reads the http_archive calls in MODULE.bazel, which the bazel-module manager skips.",
+    "managerFilePatterns": ["/^MODULE\\.bazel$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Reads the Node.js toolchains in MODULE.bazel.",
+      "managerFilePatterns": ["/^MODULE\\.bazel$/"],
+      "matchStrings": ["node_version = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "nodejs",
+      "datasourceTemplate": "node-version"
+    },
+    {
+      "customType": "regex",
+      "description": "Reads the Vale style package in .vale.ini. The name matches the http_archive in MODULE.bazel, so one pull request updates both.",
+      "managerFilePatterns": ["/^\\.vale\\.ini$/"],
+      "matchStrings": [
+        "Packages = https://github\\.com/(?<packageName>[^/]+/[^/]+)/releases/download/(?<currentValue>[^/]+)/"
+      ],
+      "depNameTemplate": "vale_google",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "Waits 7 days after a release. The Bazel Central Registry has no release dates, so the bazel datasource is not listed.",
+      "matchDatasources": [
+        "github-releases",
+        "github-tags",
+        "go",
+        "golang-version",
+        "node-version",
+        "npm"
+      ],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Keeps each Node.js toolchain on its release line.",
+      "matchDatasources": ["node-version"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Skips the Vale grammars. They belong to the Vale release in tools/multitool.lock.json, which Renovate does not update.",
+      "matchPackageNames": ["vale-cli/vale"],
+      "enabled": false
+    },
+    {
+      "description": "The ESLint formatter of rules_lint loads chalk with require, and chalk 5 is an ES module.",
+      "matchPackageNames": ["chalk"],
+      "allowedVersions": "<5"
+    },
+    {
+      "description": "typescript-eslint accepts only TypeScript versions below 6.1.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1"
+    }
+  ]
+}

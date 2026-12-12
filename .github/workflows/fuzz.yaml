@@ -1,0 +1,91 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+# Fuzzes both implementations every night for longer than the pull request
+# checks do. The Go corpus grows from run to run in the Actions cache.
+
+name: Fuzz
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: How long each Go fuzz target runs
+        type: string
+        default: 5m
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  fuzz:
+    name: Fuzz
+    # Only kon72/aip160 runs on the schedule. Another repository, such as a
+    # fork, runs the workflow only when someone starts it by hand.
+    if: github.event_name != 'schedule' || github.repository == 'kon72/aip160'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write # Opens an issue when the nightly run fails.
+    env:
+      FUZZTIME: ${{ inputs.fuzztime || '5m' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Find the corpus directory
+        id: corpus
+        run: echo "dir=$(go env GOCACHE)/fuzz" >> "${GITHUB_OUTPUT}"
+      # A cache entry cannot change, so each run saves a new entry and restores
+      # the newest one.
+      - name: Restore the corpus
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.corpus.outputs.dir }}
+          key: fuzz-corpus-${{ github.run_id }}
+          restore-keys: fuzz-corpus-
+      - name: Fuzz the Go targets
+        run: tools/fuzz.sh "${FUZZTIME}"
+
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-cache: true
+          repository-cache: true
+      - name: Run the property tests with more inputs
+        run: |
+          bazel test --config=ci --test_env=AIP160_PROPERTY_RUNS=100000 \
+            //javascript/filter:property_test_node24
+      # The differential test replays the files under testdata/fuzz.
+      - name: Replay the corpus through both implementations
+        run: |
+          tools/import_fuzz_corpus.sh
+          bazel test --config=ci //conformance:conformance_test
+
+      - name: Upload failing inputs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-failures
+          path: '**/testdata/fuzz/'
+          if-no-files-found: ignore
+      - name: Open an issue
+        if: failure() && github.event_name == 'schedule'
+        run: |
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          run_url+="/actions/runs/${GITHUB_RUN_ID}"
+          gh issue create \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Nightly fuzzing failed" \
+            --body "The nightly fuzzing run failed. See ${run_url}."
+        env:
+          GH_TOKEN: ${{ github.token }}

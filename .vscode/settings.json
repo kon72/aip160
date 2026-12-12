@@ -1,0 +1,92 @@
+{
+  "editor.formatOnSave": true,
+  "editor.insertSpaces": true,
+  "editor.rulers": [80, 120],
+  "editor.tabSize": 2,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.markdownlint": "explicit"
+  },
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.watcherExclude": {
+    "**/bazel-*/**": true,
+    "**/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/bazel-*": true,
+    "**/node_modules": true
+  },
+  "[go]": {
+    "editor.defaultFormatter": "golang.go"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+  },
+  "[shellscript]": {
+    "editor.defaultFormatter": "mads-hartmann.bash-ide-vscode"
+  },
+  "[starlark]": {
+    "editor.defaultFormatter": "BazelBuild.vscode-bazel"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
+  "bashIde.backgroundAnalysisIgnore": [
+    "**/.git/**",
+    "**/bazel-*/**",
+    "**/node_modules/**"
+  ],
+  "bashIde.shellcheckPath": "tools/.bazel_env/bin/shellcheck",
+  "bashIde.shfmt.path": "tools/.bazel_env/bin/shfmt",
+  "bazel.buildifier.executable": "tools/.bazel_env/bin/buildifier",
+  "bazel.buildifier.fixOnFormat": true,
+  "customLocalFormatters.formatters": [
+    {
+      "command": "tools/.bazel_env/bin/yamlfmt -in",
+      "languages": ["yaml", "github-actions-workflow"]
+    }
+  ],
+  "go.alternateTools": {
+    "customFormatter": "${workspaceFolder}/tools/.bazel_env/bin/golangci-lint",
+    "golangci-lint-v2": "${workspaceFolder}/tools/.bazel_env/bin/golangci-lint"
+  },
+  "go.formatFlags": ["fmt", "--stdin"],
+  "go.formatTool": "custom",
+  "go.lintFlags": ["--fast-only"],
+  "go.lintTool": "golangci-lint-v2",
+  "gopls": {
+    "build.directoryFilters": [
+      "-**/node_modules",
+      "-bazel-aip160",
+      "-bazel-bin",
+      "-bazel-out",
+      "-bazel-testlogs"
+    ]
+  },
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "json.schemas": [
+    {
+      "fileMatch": ["${workspaceFolder}/conformance/testdata/**/*.json"],
+      "url": "./conformance/schema/test_file.schema.json"
+    }
+  ],
+  "rewrap.wrappingColumn": 80,
+  "vale.valeCLI.path": "${workspaceFolder}/tools/.bazel_env/bin/vale"
+}

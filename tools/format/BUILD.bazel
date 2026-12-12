@@ -1,0 +1,99 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@aspect_rules_lint//format:defs.bzl", "format_multirun", "format_test")
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
+load("@npm//:markdownlint-cli2/package_json.bzl", markdownlint_bin = "bin")
+load("@npm//:prettier/package_json.bzl", prettier_bin = "bin")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+
+expand_template(
+    name = "golangci_lint_sh",
+    data = [
+        "@multitool//tools/golangci-lint",
+        "@rules_go//go",
+    ],
+    is_executable = True,
+    substitutions = {
+        "{{GOLANGCI_LINT}}": "$(rlocationpath @multitool//tools/golangci-lint)",
+        "{{GO}}": "$(rlocationpath @rules_go//go)",
+    },
+    template = "golangci_lint.sh",
+)
+
+# golangci-lint with the go command of the Bazel Go SDK on PATH.
+sh_binary(
+    name = "golangci_lint",
+    srcs = [":golangci_lint_sh"],
+    use_bash_launcher = True,
+)
+
+# Both programs read their configuration from the workspace root, which is where
+# the format targets run them.
+prettier_bin.prettier_binary(
+    name = "prettier",
+    env = {"BAZEL_BINDIR": "."},
+)
+
+markdownlint_bin.markdownlint_cli2_binary(
+    name = "markdownlint",
+    env = {"BAZEL_BINDIR": "."},
+)
+
+# `bazel run //:format` rewrites the files of the workspace in place.
+#
+# Prettier also formats TypeScript and JSON. markdownlint-cli2 takes the place
+# of Prettier for Markdown, and its check mode reports every rule violation, not
+# only the ones that it can fix.
+format_multirun(
+    name = "format",
+    go = ":golangci_lint",
+    go_fix_args = ["fmt"],
+    javascript = ":prettier",
+    markdown = ":markdownlint",
+    markdown_check_args = ["--no-globs"],
+    markdown_fix_args = [
+        "--fix",
+        "--no-globs",
+    ],
+    shell = "@aspect_rules_lint//format:shfmt",
+    starlark = "@buildifier_prebuilt//:buildifier",
+    visibility = ["//:__pkg__"],
+    yaml = "@aspect_rules_lint//format:yamlfmt",
+)
+
+# On Windows, the wrapper script of buildifier_prebuilt 10.2.0 cannot find
+# buildifier from the workspace root, where the format test runs it. format_test
+# drops target_compatible_with, so the test inherits it from this alias.
+alias(
+    name = "buildifier",
+    actual = "@buildifier_prebuilt//:buildifier",
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+)
+
+# Fails when `bazel run //:format` would change a file. Keep the languages in
+# step with the format target, except for Go: the golangci-lint tests report a
+# Go file that is not formatted.
+format_test(
+    name = "format_test",
+    fix_target = ":format",
+    javascript = ":prettier",
+    markdown = ":markdownlint",
+    markdown_check_args = ["--no-globs"],
+    no_sandbox = True,
+    shell = "@aspect_rules_lint//format:shfmt",
+    starlark = ":buildifier",
+    tags = ["format"],
+    workspace = "//:MODULE.bazel",
+    yaml = "@aspect_rules_lint//format:yamlfmt",
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]),
+    visibility = ["//:__subpackages__"],
+)

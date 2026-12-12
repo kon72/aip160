@@ -1,0 +1,143 @@
+{
+  "suite": "parse/errors",
+  "tests": [
+    {
+      "name": "unterminated_string_span",
+      "rules": ["ERROR-1"],
+      "filter": "a = \"foo",
+      "error": {"code": "UNTERMINATED_STRING", "start": 4, "end": 8}
+    },
+    {
+      "name": "invalid_escape_span",
+      "rules": ["ERROR-1"],
+      "filter": "a = \"\\x41\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 7}
+    },
+    {
+      "name": "invalid_escape_span_with_supplementary_character",
+      "rules": ["ERROR-1"],
+      "filter": "a = \"\\😀\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 7}
+    },
+    {
+      "name": "unexpected_end_span",
+      "rules": ["ERROR-1"],
+      "filter": "(a",
+      "error": {"code": "UNEXPECTED_END", "start": 2, "end": 2}
+    },
+    {
+      "name": "unexpected_token_span",
+      "rules": ["ERROR-1"],
+      "filter": "a)",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 1, "end": 2}
+    },
+    {
+      "name": "token_error_before_grammar_error",
+      "rules": ["ERROR-2"],
+      "filter": "a) \"foo",
+      "error": {"code": "UNTERMINATED_STRING", "start": 3, "end": 7}
+    },
+    {
+      "name": "invalid_escape_before_missing_quote",
+      "rules": ["ERROR-2"],
+      "filter": "a = \"\\x",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 7}
+    },
+    {
+      "name": "end_inside_escape",
+      "rules": ["ERROR-2"],
+      "filter": "a = \"\\u00",
+      "error": {"code": "UNTERMINATED_STRING", "start": 4, "end": 9}
+    },
+    {
+      "name": "short_unicode_escape",
+      "rules": ["ERROR-2"],
+      "filter": "a = \"\\u00\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "end_after_backslash",
+      "rules": ["ERROR-2"],
+      "filter": "a = \"\\",
+      "error": {"code": "UNTERMINATED_STRING", "start": 4, "end": 6}
+    },
+    {
+      "name": "invalid_character_before_missing_quote",
+      "rules": ["ERROR-2"],
+      "filter": "a = \"a\t",
+      "error": {"code": "INVALID_CHARACTER", "start": 6, "end": 7}
+    },
+    {
+      "name": "control_character_after_backslash",
+      "rules": ["ERROR-2"],
+      "filter": "a = \"\\\t\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 7}
+    },
+    {
+      "name": "control_character_in_short_unicode_escape",
+      "rules": ["ERROR-2"],
+      "filter": "a = \"\\u00\t\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "invalid_utf8_byte_after_backslash",
+      "rules": ["ERROR-2", "CHAR-1"],
+      "filterUtf8": "22 5C FF 22",
+      "error": {"code": "INVALID_ENCODING", "start": 2, "end": 3}
+    },
+    {
+      "name": "lone_surrogate_after_backslash",
+      "rules": ["ERROR-2", "CHAR-1"],
+      "filterUtf16": "0022 005C D800 0022",
+      "error": {"code": "INVALID_ENCODING", "start": 2, "end": 3}
+    },
+    {
+      "name": "invalid_utf8_byte_in_short_unicode_escape",
+      "rules": ["ERROR-2", "CHAR-1"],
+      "filterUtf8": "22 5C 75 30 30 FF 22",
+      "error": {"code": "INVALID_ENCODING", "start": 5, "end": 6}
+    },
+    {
+      "name": "lone_surrogate_in_short_unicode_escape",
+      "rules": ["ERROR-2", "CHAR-1"],
+      "filterUtf16": "0022 005C 0075 0030 0030 D800 0022",
+      "error": {"code": "INVALID_ENCODING", "start": 5, "end": 6}
+    },
+    {
+      "name": "end_after_dot",
+      "rules": ["ERROR-3"],
+      "filter": "a.",
+      "error": {"code": "UNEXPECTED_END", "start": 2, "end": 2}
+    },
+    {
+      "name": "end_after_keyword",
+      "rules": ["ERROR-3"],
+      "filter": "a AND ",
+      "error": {"code": "UNEXPECTED_END", "start": 6, "end": 6}
+    },
+    {
+      "name": "whitespace_as_unexpected_token",
+      "rules": ["ERROR-3"],
+      "filter": "- a",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 1, "end": 2}
+    },
+    {
+      "name": "keyword_where_value_expected",
+      "rules": ["ERROR-3"],
+      "filter": "a = OR",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 4, "end": 6}
+    },
+    {
+      "name": "string_in_function_name",
+      "rules": ["ERROR-3"],
+      "filter": "a.\"b\"(c)",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 2, "end": 5}
+    },
+    {
+      "name": "minus_without_digit_in_argument",
+      "rules": ["ERROR-3"],
+      "filter": "call(-a)",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 5, "end": 6}
+    }
+  ]
+}

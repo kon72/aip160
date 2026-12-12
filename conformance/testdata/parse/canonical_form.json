@@ -1,0 +1,1507 @@
+{
+  "suite": "parse/canonical_form",
+  "tests": [
+    {
+      "name": "empty_filter",
+      "rules": ["CANON-1"],
+      "filter": "",
+      "tree": {"kind": "filter"},
+      "canonical": ""
+    },
+    {
+      "name": "negation_with_not",
+      "rules": ["CANON-1"],
+      "filter": "NOT 30",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 6,
+          "operator": "NOT",
+          "operand": {"kind": "text", "start": 4, "end": 6, "value": "30"}
+        }
+      },
+      "canonical": "NOT 30"
+    },
+    {
+      "name": "negation_with_minus",
+      "rules": ["CANON-1"],
+      "filter": "-30",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 3,
+          "operator": "-",
+          "operand": {"kind": "text", "start": 1, "end": 3, "value": "30"}
+        }
+      },
+      "canonical": "-30"
+    },
+    {
+      "name": "group_around_filter",
+      "rules": ["CANON-1", "CANON-3", "CANON-4"],
+      "filter": "(msg.endsWith('world') AND retries < 10)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 1,
+          "end": 39,
+          "operands": [
+            {
+              "kind": "call",
+              "start": 1,
+              "end": 22,
+              "name": "msg.endsWith",
+              "arguments": [
+                {"kind": "string", "start": 14, "end": 21, "value": "world"}
+              ]
+            },
+            {
+              "kind": "restriction",
+              "start": 27,
+              "end": 39,
+              "comparable": {
+                "kind": "text",
+                "start": 27,
+                "end": 34,
+                "value": "retries"
+              },
+              "comparator": "<",
+              "argument": {
+                "kind": "text",
+                "start": 37,
+                "end": 39,
+                "value": "10"
+              }
+            }
+          ]
+        }
+      },
+      "canonical": "msg.endsWith(\"world\") AND retries < 10"
+    },
+    {
+      "name": "member_of_numbers",
+      "rules": ["CANON-1", "CANON-2"],
+      "filter": "a>=-2.4",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": ">=",
+          "argument": {
+            "kind": "member",
+            "start": 3,
+            "end": 7,
+            "value": {"kind": "text", "start": 3, "end": 5, "value": "-2"},
+            "fields": [{"kind": "text", "start": 6, "end": 7, "value": "4"}]
+          }
+        }
+      },
+      "canonical": "a >= -2.4"
+    },
+    {
+      "name": "keyword_as_field",
+      "rules": ["CANON-1", "CANON-2"],
+      "filter": "a.OR=b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 6,
+          "comparable": {
+            "kind": "member",
+            "start": 0,
+            "end": 4,
+            "value": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            "fields": [{"kind": "text", "start": 2, "end": 4, "value": "OR"}]
+          },
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 5, "end": 6, "value": "b"}
+        }
+      },
+      "canonical": "a.OR = b"
+    },
+    {
+      "name": "keyword_as_function_name",
+      "rules": ["CANON-1"],
+      "filter": "NOT(a)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 6,
+          "name": "NOT",
+          "arguments": [{"kind": "text", "start": 4, "end": 5, "value": "a"}]
+        }
+      },
+      "canonical": "NOT(a)"
+    },
+    {
+      "name": "member_of_strings",
+      "rules": ["CANON-1", "CANON-4"],
+      "filter": "'a'.'b'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "member",
+          "start": 0,
+          "end": 7,
+          "value": {"kind": "string", "start": 0, "end": 3, "value": "a"},
+          "fields": [{"kind": "string", "start": 4, "end": 7, "value": "b"}]
+        }
+      },
+      "canonical": "\"a\".\"b\""
+    },
+    {
+      "name": "spaces_around_equals",
+      "rules": ["CANON-2"],
+      "filter": "package=com.google",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 18,
+          "comparable": {
+            "kind": "text",
+            "start": 0,
+            "end": 7,
+            "value": "package"
+          },
+          "comparator": "=",
+          "argument": {
+            "kind": "member",
+            "start": 8,
+            "end": 18,
+            "value": {"kind": "text", "start": 8, "end": 11, "value": "com"},
+            "fields": [
+              {"kind": "text", "start": 12, "end": 18, "value": "google"}
+            ]
+          }
+        }
+      },
+      "canonical": "package = com.google"
+    },
+    {
+      "name": "no_spaces_around_has",
+      "rules": ["CANON-2"],
+      "filter": "map : key",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 3, "value": "map"},
+          "comparator": ":",
+          "argument": {"kind": "text", "start": 6, "end": 9, "value": "key"}
+        }
+      },
+      "canonical": "map:key"
+    },
+    {
+      "name": "no_spaces_inside_call",
+      "rules": ["CANON-2"],
+      "filter": "experiment.rollout<=cohort( request.user )",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 42,
+          "comparable": {
+            "kind": "member",
+            "start": 0,
+            "end": 18,
+            "value": {
+              "kind": "text",
+              "start": 0,
+              "end": 10,
+              "value": "experiment"
+            },
+            "fields": [
+              {"kind": "text", "start": 11, "end": 18, "value": "rollout"}
+            ]
+          },
+          "comparator": "<=",
+          "argument": {
+            "kind": "call",
+            "start": 20,
+            "end": 42,
+            "name": "cohort",
+            "arguments": [
+              {
+                "kind": "member",
+                "start": 28,
+                "end": 40,
+                "value": {
+                  "kind": "text",
+                  "start": 28,
+                  "end": 35,
+                  "value": "request"
+                },
+                "fields": [
+                  {"kind": "text", "start": 36, "end": 40, "value": "user"}
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "canonical": "experiment.rollout <= cohort(request.user)"
+    },
+    {
+      "name": "space_after_comma",
+      "rules": ["CANON-2", "CANON-4"],
+      "filter": "regex(m.key,'^.*prod.*$')",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 25,
+          "name": "regex",
+          "arguments": [
+            {
+              "kind": "member",
+              "start": 6,
+              "end": 11,
+              "value": {"kind": "text", "start": 6, "end": 7, "value": "m"},
+              "fields": [
+                {"kind": "text", "start": 8, "end": 11, "value": "key"}
+              ]
+            },
+            {"kind": "string", "start": 12, "end": 24, "value": "^.*prod.*$"}
+          ]
+        }
+      },
+      "canonical": "regex(m.key, \"^.*prod.*$\")"
+    },
+    {
+      "name": "one_space_between_parts",
+      "rules": ["CANON-2"],
+      "filter": " New\tYork  Giants\n",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 1,
+          "end": 17,
+          "operands": [
+            {"kind": "text", "start": 1, "end": 4, "value": "New"},
+            {"kind": "text", "start": 5, "end": 9, "value": "York"},
+            {"kind": "text", "start": 11, "end": 17, "value": "Giants"}
+          ]
+        }
+      },
+      "canonical": "New York Giants"
+    },
+    {
+      "name": "spaces_around_comparators",
+      "rules": ["CANON-2"],
+      "filter": "a<1 b>2 c>=3 d!=4",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 17,
+          "operands": [
+            {
+              "kind": "restriction",
+              "start": 0,
+              "end": 3,
+              "comparable": {
+                "kind": "text",
+                "start": 0,
+                "end": 1,
+                "value": "a"
+              },
+              "comparator": "<",
+              "argument": {"kind": "text", "start": 2, "end": 3, "value": "1"}
+            },
+            {
+              "kind": "restriction",
+              "start": 4,
+              "end": 7,
+              "comparable": {
+                "kind": "text",
+                "start": 4,
+                "end": 5,
+                "value": "b"
+              },
+              "comparator": ">",
+              "argument": {"kind": "text", "start": 6, "end": 7, "value": "2"}
+            },
+            {
+              "kind": "restriction",
+              "start": 8,
+              "end": 12,
+              "comparable": {
+                "kind": "text",
+                "start": 8,
+                "end": 9,
+                "value": "c"
+              },
+              "comparator": ">=",
+              "argument": {"kind": "text", "start": 11, "end": 12, "value": "3"}
+            },
+            {
+              "kind": "restriction",
+              "start": 13,
+              "end": 17,
+              "comparable": {
+                "kind": "text",
+                "start": 13,
+                "end": 14,
+                "value": "d"
+              },
+              "comparator": "!=",
+              "argument": {"kind": "text", "start": 16, "end": 17, "value": "4"}
+            }
+          ]
+        }
+      },
+      "canonical": "a < 1 b > 2 c >= 3 d != 4"
+    },
+    {
+      "name": "one_space_around_and_and_or",
+      "rules": ["CANON-2"],
+      "filter": "a\tAND\nb  OR\rc",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 13,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {
+              "kind": "or",
+              "start": 6,
+              "end": 13,
+              "operands": [
+                {"kind": "text", "start": 6, "end": 7, "value": "b"},
+                {"kind": "text", "start": 12, "end": 13, "value": "c"}
+              ]
+            }
+          ]
+        }
+      },
+      "canonical": "a AND b OR c"
+    },
+    {
+      "name": "one_space_after_not",
+      "rules": ["CANON-2"],
+      "filter": "NOT\t a",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 6,
+          "operator": "NOT",
+          "operand": {"kind": "text", "start": 5, "end": 6, "value": "a"}
+        }
+      },
+      "canonical": "NOT a"
+    },
+    {
+      "name": "no_spaces_inside_group",
+      "rules": ["CANON-2", "CANON-3"],
+      "filter": "NOT ( a b )",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 11,
+          "operator": "NOT",
+          "operand": {
+            "kind": "sequence",
+            "start": 6,
+            "end": 9,
+            "operands": [
+              {"kind": "text", "start": 6, "end": 7, "value": "a"},
+              {"kind": "text", "start": 8, "end": 9, "value": "b"}
+            ]
+          }
+        }
+      },
+      "canonical": "NOT (a b)"
+    },
+    {
+      "name": "empty_argument_list",
+      "rules": ["CANON-2"],
+      "filter": "call( )",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 7,
+          "name": "call",
+          "arguments": []
+        }
+      },
+      "canonical": "call()"
+    },
+    {
+      "name": "spaces_in_argument_list",
+      "rules": ["CANON-2"],
+      "filter": "call( a , b )",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 13,
+          "name": "call",
+          "arguments": [
+            {"kind": "text", "start": 6, "end": 7, "value": "a"},
+            {"kind": "text", "start": 10, "end": 11, "value": "b"}
+          ]
+        }
+      },
+      "canonical": "call(a, b)"
+    },
+    {
+      "name": "only_whitespace",
+      "rules": ["CANON-2"],
+      "filter": " \t\n\r",
+      "tree": {"kind": "filter"},
+      "canonical": ""
+    },
+    {
+      "name": "spaces_inside_string",
+      "rules": ["CANON-2", "CANON-4"],
+      "filter": "a = ' New  York '",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 17,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 17,
+            "value": " New  York "
+          }
+        }
+      },
+      "canonical": "a = \" New  York \""
+    },
+    {
+      "name": "or_in_sequence",
+      "rules": ["CANON-3"],
+      "filter": "New York (Giants OR Yankees)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 28,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 3, "value": "New"},
+            {"kind": "text", "start": 4, "end": 8, "value": "York"},
+            {
+              "kind": "or",
+              "start": 10,
+              "end": 27,
+              "operands": [
+                {"kind": "text", "start": 10, "end": 16, "value": "Giants"},
+                {"kind": "text", "start": 20, "end": 27, "value": "Yankees"}
+              ]
+            }
+          ]
+        }
+      },
+      "canonical": "New York Giants OR Yankees"
+    },
+    {
+      "name": "nested_groups",
+      "rules": ["CANON-3"],
+      "filter": "((a AND b))",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 2,
+          "end": 9,
+          "operands": [
+            {"kind": "text", "start": 2, "end": 3, "value": "a"},
+            {"kind": "text", "start": 8, "end": 9, "value": "b"}
+          ]
+        }
+      },
+      "canonical": "a AND b"
+    },
+    {
+      "name": "and_in_and",
+      "rules": ["CANON-3"],
+      "filter": "(a AND b) AND c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 15,
+          "operands": [
+            {
+              "kind": "and",
+              "start": 1,
+              "end": 8,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 7, "end": 8, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 14, "end": 15, "value": "c"}
+          ]
+        }
+      },
+      "canonical": "(a AND b) AND c"
+    },
+    {
+      "name": "or_in_not",
+      "rules": ["CANON-3"],
+      "filter": "NOT (a OR b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 12,
+          "operator": "NOT",
+          "operand": {
+            "kind": "or",
+            "start": 5,
+            "end": 11,
+            "operands": [
+              {"kind": "text", "start": 5, "end": 6, "value": "a"},
+              {"kind": "text", "start": 10, "end": 11, "value": "b"}
+            ]
+          }
+        }
+      },
+      "canonical": "NOT (a OR b)"
+    },
+    {
+      "name": "not_in_argument",
+      "rules": ["CANON-3"],
+      "filter": "a = (-30)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "not",
+            "start": 5,
+            "end": 8,
+            "operator": "-",
+            "operand": {"kind": "text", "start": 6, "end": 8, "value": "30"}
+          }
+        }
+      },
+      "canonical": "a = (-30)"
+    },
+    {
+      "name": "sequence_in_and",
+      "rules": ["CANON-3"],
+      "filter": "(a b) AND c AND d",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 17,
+          "operands": [
+            {
+              "kind": "sequence",
+              "start": 1,
+              "end": 4,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 3, "end": 4, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 10, "end": 11, "value": "c"},
+            {"kind": "text", "start": 16, "end": 17, "value": "d"}
+          ]
+        }
+      },
+      "canonical": "a b AND c AND d"
+    },
+    {
+      "name": "or_in_and",
+      "rules": ["CANON-3"],
+      "filter": "(a OR b) AND c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 14,
+          "operands": [
+            {
+              "kind": "or",
+              "start": 1,
+              "end": 7,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 6, "end": 7, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 13, "end": 14, "value": "c"}
+          ]
+        }
+      },
+      "canonical": "a OR b AND c"
+    },
+    {
+      "name": "and_in_sequence",
+      "rules": ["CANON-3"],
+      "filter": "(a AND b) c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 11,
+          "operands": [
+            {
+              "kind": "and",
+              "start": 1,
+              "end": 8,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 7, "end": 8, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 10, "end": 11, "value": "c"}
+          ]
+        }
+      },
+      "canonical": "(a AND b) c"
+    },
+    {
+      "name": "sequence_in_sequence",
+      "rules": ["CANON-3"],
+      "filter": "(a b) c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 7,
+          "operands": [
+            {
+              "kind": "sequence",
+              "start": 1,
+              "end": 4,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 3, "end": 4, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 6, "end": 7, "value": "c"}
+          ]
+        }
+      },
+      "canonical": "(a b) c"
+    },
+    {
+      "name": "and_and_sequence_in_or",
+      "rules": ["CANON-3"],
+      "filter": "(a AND b) OR (c d)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "or",
+          "start": 0,
+          "end": 18,
+          "operands": [
+            {
+              "kind": "and",
+              "start": 1,
+              "end": 8,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 7, "end": 8, "value": "b"}
+              ]
+            },
+            {
+              "kind": "sequence",
+              "start": 14,
+              "end": 17,
+              "operands": [
+                {"kind": "text", "start": 14, "end": 15, "value": "c"},
+                {"kind": "text", "start": 16, "end": 17, "value": "d"}
+              ]
+            }
+          ]
+        }
+      },
+      "canonical": "(a AND b) OR (c d)"
+    },
+    {
+      "name": "or_in_or",
+      "rules": ["CANON-3"],
+      "filter": "(a OR b) OR c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "or",
+          "start": 0,
+          "end": 13,
+          "operands": [
+            {
+              "kind": "or",
+              "start": 1,
+              "end": 7,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 6, "end": 7, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 12, "end": 13, "value": "c"}
+          ]
+        }
+      },
+      "canonical": "(a OR b) OR c"
+    },
+    {
+      "name": "not_and_restriction_in_or",
+      "rules": ["CANON-3"],
+      "filter": "(NOT a) OR (b = c)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "or",
+          "start": 0,
+          "end": 18,
+          "operands": [
+            {
+              "kind": "not",
+              "start": 1,
+              "end": 6,
+              "operator": "NOT",
+              "operand": {"kind": "text", "start": 5, "end": 6, "value": "a"}
+            },
+            {
+              "kind": "restriction",
+              "start": 12,
+              "end": 17,
+              "comparable": {
+                "kind": "text",
+                "start": 12,
+                "end": 13,
+                "value": "b"
+              },
+              "comparator": "=",
+              "argument": {"kind": "text", "start": 16, "end": 17, "value": "c"}
+            }
+          ]
+        }
+      },
+      "canonical": "NOT a OR b = c"
+    },
+    {
+      "name": "sequence_and_and_in_not",
+      "rules": ["CANON-3"],
+      "filter": "NOT (a b) AND -(c AND d)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 24,
+          "operands": [
+            {
+              "kind": "not",
+              "start": 0,
+              "end": 9,
+              "operator": "NOT",
+              "operand": {
+                "kind": "sequence",
+                "start": 5,
+                "end": 8,
+                "operands": [
+                  {"kind": "text", "start": 5, "end": 6, "value": "a"},
+                  {"kind": "text", "start": 7, "end": 8, "value": "b"}
+                ]
+              }
+            },
+            {
+              "kind": "not",
+              "start": 14,
+              "end": 24,
+              "operator": "-",
+              "operand": {
+                "kind": "and",
+                "start": 16,
+                "end": 23,
+                "operands": [
+                  {"kind": "text", "start": 16, "end": 17, "value": "c"},
+                  {"kind": "text", "start": 22, "end": 23, "value": "d"}
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "canonical": "NOT (a b) AND -(c AND d)"
+    },
+    {
+      "name": "not_in_not",
+      "rules": ["CANON-3"],
+      "filter": "NOT (-a) AND -(NOT a)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 21,
+          "operands": [
+            {
+              "kind": "not",
+              "start": 0,
+              "end": 8,
+              "operator": "NOT",
+              "operand": {
+                "kind": "not",
+                "start": 5,
+                "end": 7,
+                "operator": "-",
+                "operand": {"kind": "text", "start": 6, "end": 7, "value": "a"}
+              }
+            },
+            {
+              "kind": "not",
+              "start": 13,
+              "end": 21,
+              "operator": "-",
+              "operand": {
+                "kind": "not",
+                "start": 15,
+                "end": 20,
+                "operator": "NOT",
+                "operand": {
+                  "kind": "text",
+                  "start": 19,
+                  "end": 20,
+                  "value": "a"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "canonical": "NOT (-a) AND -(NOT a)"
+    },
+    {
+      "name": "restriction_in_not",
+      "rules": ["CANON-3"],
+      "filter": "NOT (a = b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 11,
+          "operator": "NOT",
+          "operand": {
+            "kind": "restriction",
+            "start": 5,
+            "end": 10,
+            "comparable": {"kind": "text", "start": 5, "end": 6, "value": "a"},
+            "comparator": "=",
+            "argument": {"kind": "text", "start": 9, "end": 10, "value": "b"}
+          }
+        }
+      },
+      "canonical": "NOT a = b"
+    },
+    {
+      "name": "values_in_not",
+      "rules": ["CANON-3"],
+      "filter": "-(a) NOT (\"a\") -(a.b) NOT (f(a))",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 32,
+          "operands": [
+            {
+              "kind": "not",
+              "start": 0,
+              "end": 4,
+              "operator": "-",
+              "operand": {"kind": "text", "start": 2, "end": 3, "value": "a"}
+            },
+            {
+              "kind": "not",
+              "start": 5,
+              "end": 14,
+              "operator": "NOT",
+              "operand": {
+                "kind": "string",
+                "start": 10,
+                "end": 13,
+                "value": "a"
+              }
+            },
+            {
+              "kind": "not",
+              "start": 15,
+              "end": 21,
+              "operator": "-",
+              "operand": {
+                "kind": "member",
+                "start": 17,
+                "end": 20,
+                "value": {"kind": "text", "start": 17, "end": 18, "value": "a"},
+                "fields": [
+                  {"kind": "text", "start": 19, "end": 20, "value": "b"}
+                ]
+              }
+            },
+            {
+              "kind": "not",
+              "start": 22,
+              "end": 32,
+              "operator": "NOT",
+              "operand": {
+                "kind": "call",
+                "start": 27,
+                "end": 31,
+                "name": "f",
+                "arguments": [
+                  {"kind": "text", "start": 29, "end": 30, "value": "a"}
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "canonical": "-a NOT \"a\" -a.b NOT f(a)"
+    },
+    {
+      "name": "and_in_argument",
+      "rules": ["CANON-3"],
+      "filter": "a = (b AND c)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 13,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "and",
+            "start": 5,
+            "end": 12,
+            "operands": [
+              {"kind": "text", "start": 5, "end": 6, "value": "b"},
+              {"kind": "text", "start": 11, "end": 12, "value": "c"}
+            ]
+          }
+        }
+      },
+      "canonical": "a = (b AND c)"
+    },
+    {
+      "name": "sequence_in_argument",
+      "rules": ["CANON-3"],
+      "filter": "a = (b c)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "sequence",
+            "start": 5,
+            "end": 8,
+            "operands": [
+              {"kind": "text", "start": 5, "end": 6, "value": "b"},
+              {"kind": "text", "start": 7, "end": 8, "value": "c"}
+            ]
+          }
+        }
+      },
+      "canonical": "a = (b c)"
+    },
+    {
+      "name": "or_in_argument",
+      "rules": ["CANON-3"],
+      "filter": "a = (b OR c)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "or",
+            "start": 5,
+            "end": 11,
+            "operands": [
+              {"kind": "text", "start": 5, "end": 6, "value": "b"},
+              {"kind": "text", "start": 10, "end": 11, "value": "c"}
+            ]
+          }
+        }
+      },
+      "canonical": "a = (b OR c)"
+    },
+    {
+      "name": "restriction_in_argument",
+      "rules": ["CANON-3"],
+      "filter": "a:(b = c)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": ":",
+          "argument": {
+            "kind": "restriction",
+            "start": 3,
+            "end": 8,
+            "comparable": {"kind": "text", "start": 3, "end": 4, "value": "b"},
+            "comparator": "=",
+            "argument": {"kind": "text", "start": 7, "end": 8, "value": "c"}
+          }
+        }
+      },
+      "canonical": "a:(b = c)"
+    },
+    {
+      "name": "values_in_argument",
+      "rules": ["CANON-3"],
+      "filter": "a = (b) AND a = (\"b\") AND a = (b.c) AND a = (f(b))",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 50,
+          "operands": [
+            {
+              "kind": "restriction",
+              "start": 0,
+              "end": 7,
+              "comparable": {
+                "kind": "text",
+                "start": 0,
+                "end": 1,
+                "value": "a"
+              },
+              "comparator": "=",
+              "argument": {"kind": "text", "start": 5, "end": 6, "value": "b"}
+            },
+            {
+              "kind": "restriction",
+              "start": 12,
+              "end": 21,
+              "comparable": {
+                "kind": "text",
+                "start": 12,
+                "end": 13,
+                "value": "a"
+              },
+              "comparator": "=",
+              "argument": {
+                "kind": "string",
+                "start": 17,
+                "end": 20,
+                "value": "b"
+              }
+            },
+            {
+              "kind": "restriction",
+              "start": 26,
+              "end": 35,
+              "comparable": {
+                "kind": "text",
+                "start": 26,
+                "end": 27,
+                "value": "a"
+              },
+              "comparator": "=",
+              "argument": {
+                "kind": "member",
+                "start": 31,
+                "end": 34,
+                "value": {"kind": "text", "start": 31, "end": 32, "value": "b"},
+                "fields": [
+                  {"kind": "text", "start": 33, "end": 34, "value": "c"}
+                ]
+              }
+            },
+            {
+              "kind": "restriction",
+              "start": 40,
+              "end": 50,
+              "comparable": {
+                "kind": "text",
+                "start": 40,
+                "end": 41,
+                "value": "a"
+              },
+              "comparator": "=",
+              "argument": {
+                "kind": "call",
+                "start": 45,
+                "end": 49,
+                "name": "f",
+                "arguments": [
+                  {"kind": "text", "start": 47, "end": 48, "value": "b"}
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "canonical": "a = b AND a = \"b\" AND a = b.c AND a = f(b)"
+    },
+    {
+      "name": "groups_in_call_arguments",
+      "rules": ["CANON-3"],
+      "filter": "call((a AND b), (c = d), (e), (-1), -1)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 39,
+          "name": "call",
+          "arguments": [
+            {
+              "kind": "and",
+              "start": 6,
+              "end": 13,
+              "operands": [
+                {"kind": "text", "start": 6, "end": 7, "value": "a"},
+                {"kind": "text", "start": 12, "end": 13, "value": "b"}
+              ]
+            },
+            {
+              "kind": "restriction",
+              "start": 17,
+              "end": 22,
+              "comparable": {
+                "kind": "text",
+                "start": 17,
+                "end": 18,
+                "value": "c"
+              },
+              "comparator": "=",
+              "argument": {"kind": "text", "start": 21, "end": 22, "value": "d"}
+            },
+            {"kind": "text", "start": 26, "end": 27, "value": "e"},
+            {
+              "kind": "not",
+              "start": 31,
+              "end": 33,
+              "operator": "-",
+              "operand": {"kind": "text", "start": 32, "end": 33, "value": "1"}
+            },
+            {"kind": "text", "start": 36, "end": 38, "value": "-1"}
+          ]
+        }
+      },
+      "canonical": "call((a AND b), (c = d), e, (-1), -1)"
+    },
+    {
+      "name": "group_among_operands",
+      "rules": ["CANON-3"],
+      "filter": "(a) b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 5,
+          "operands": [
+            {"kind": "text", "start": 1, "end": 2, "value": "a"},
+            {"kind": "text", "start": 4, "end": 5, "value": "b"}
+          ]
+        }
+      },
+      "canonical": "a b"
+    },
+    {
+      "name": "single_quotes",
+      "rules": ["CANON-4"],
+      "filter": "msg != 'hello'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 14,
+          "comparable": {"kind": "text", "start": 0, "end": 3, "value": "msg"},
+          "comparator": "!=",
+          "argument": {
+            "kind": "string",
+            "start": 7,
+            "end": 14,
+            "value": "hello"
+          }
+        }
+      },
+      "canonical": "msg != \"hello\""
+    },
+    {
+      "name": "double_quote_in_value",
+      "rules": ["CANON-4"],
+      "filter": "a = 'a\"b'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 9, "value": "a\"b"}
+        }
+      },
+      "canonical": "a = \"a\\\"b\""
+    },
+    {
+      "name": "single_quote_in_value",
+      "rules": ["CANON-4"],
+      "filter": "a = 'a\\'b'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 10,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 10, "value": "a'b"}
+        }
+      },
+      "canonical": "a = \"a'b\""
+    },
+    {
+      "name": "unicode_escape_of_letter",
+      "rules": ["CANON-4"],
+      "filter": "a = \"\\u00E9\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 12, "value": "é"}
+        }
+      },
+      "canonical": "a = \"é\""
+    },
+    {
+      "name": "unicode_escape_of_tab",
+      "rules": ["CANON-4"],
+      "filter": "a = \"a\\u0009b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 14,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 14, "value": "a\tb"}
+        }
+      },
+      "canonical": "a = \"a\\tb\""
+    },
+    {
+      "name": "uppercase_unicode_escape",
+      "rules": ["CANON-4"],
+      "filter": "a = \"\\u001B\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 12,
+            "value": "\u001B"
+          }
+        }
+      },
+      "canonical": "a = \"\\u001b\""
+    },
+    {
+      "name": "backslash_in_value",
+      "rules": ["CANON-4"],
+      "filter": "a = \"a\\\\b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 10,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 10, "value": "a\\b"}
+        }
+      },
+      "canonical": "a = \"a\\\\b\""
+    },
+    {
+      "name": "short_escapes",
+      "rules": ["CANON-4"],
+      "filter": "a = \"\\u0008\\u000C\\u000A\\u000D\\u0009\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 36,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 36,
+            "value": "\u0008\u000C\n\r\t"
+          }
+        }
+      },
+      "canonical": "a = \"\\b\\f\\n\\r\\t\""
+    },
+    {
+      "name": "control_escapes",
+      "rules": ["CANON-4"],
+      "filter": "a = \"\\u0000\\u001F\\u007F\\u0080\\u009F\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 36,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 36,
+            "value": "\u0000\u001F\u007F\u0080\u009F"
+          }
+        }
+      },
+      "canonical": "a = \"\\u0000\\u001f\\u007f\\u0080\\u009f\""
+    },
+    {
+      "name": "raw_space_characters",
+      "rules": ["CANON-4"],
+      "filter": "a = \"\\u00A0\\u2028\\uFEFF\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 24,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 24,
+            "value": "\u00A0\u2028\uFEFF"
+          }
+        }
+      },
+      "canonical": "a = \"\u00A0\u2028\uFEFF\""
+    },
+    {
+      "name": "raw_supplementary_character",
+      "rules": ["CANON-4"],
+      "filter": "a = \"😀\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 7, "value": "😀"}
+        }
+      },
+      "canonical": "a = \"😀\""
+    },
+    {
+      "name": "escaped_single_quote_in_double_quotes",
+      "rules": ["CANON-4"],
+      "filter": "a = \"\\'\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 8,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 8, "value": "'"}
+        }
+      },
+      "canonical": "a = \"'\""
+    },
+    {
+      "name": "escaped_double_quote_in_single_quotes",
+      "rules": ["CANON-4"],
+      "filter": "a = '\\\"'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 8,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 8, "value": "\""}
+        }
+      },
+      "canonical": "a = \"\\\"\""
+    }
+  ]
+}

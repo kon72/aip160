@@ -1,0 +1,67 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+# Configuration for golangci-lint. `golangci-lint fmt` formats the Go files, and
+# `golangci-lint run` lints them.
+
+version: '2'
+
+run:
+  # Prints paths relative to the working directory. A lint action in the Bazel
+  # sandbox then prints the same paths as a run in the repository root.
+  relative-path-mode: wd
+
+formatters:
+  enable:
+    - gci
+    - gofumpt
+    - goimports
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - blank
+
+linters:
+  default: all
+  disable:
+    - cyclop
+    - depguard
+    - err113
+    - exhaustruct
+    - exhaustruct_v5
+    - funlen
+    - gochecknoglobals
+    - gomodguard
+    - lll
+    - mnd
+    - nlreturn
+    - noinlineerr
+    - varnamelen
+    - wsl
+    - wsl_v5
+    # These linters read go.mod, which a lint action in the Bazel sandbox lacks.
+    - gomoddirectives
+    - gomodguard_v2
+  settings:
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+    misspell:
+      locale: US
+    nolintlint:
+      # A nolint directive must name its linter and give a reason.
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - goconst
+
+issues:
+  # Report every issue. The defaults hide repeated and similar issues.
+  max-issues-per-linter: 0
+  max-same-issues: 0

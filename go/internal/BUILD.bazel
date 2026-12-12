@@ -1,0 +1,12 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]) + [
+        "//go/internal/testee:all_files",
+        "//go/internal/tree:all_files",
+    ],
+    visibility = ["//:__subpackages__"],
+)

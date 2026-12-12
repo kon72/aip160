@@ -1,0 +1,51 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@bazel_skylib//rules:native_binary.bzl", "native_test")
+
+filegroup(
+    name = "workflows",
+    srcs = glob(["workflows/*.yaml"]),
+)
+
+# The linters read only the files in this directory, so these tests are
+# hermetic. actionlint checks the scripts in `run` steps with ShellCheck.
+native_test(
+    name = "actionlint_test",
+    size = "small",
+    src = "@multitool//tools/actionlint",
+    args = [
+        "-shellcheck=$(rootpath @aspect_rules_lint//lint:shellcheck_bin)",
+        "-pyflakes=",
+        "$(rootpaths :workflows)",
+    ],
+    data = [
+        ":workflows",
+        "@aspect_rules_lint//lint:shellcheck_bin",
+    ],
+    tags = ["lint"],
+)
+
+native_test(
+    name = "zizmor_test",
+    size = "small",
+    src = "@multitool//tools/zizmor",
+    args = [
+        "--offline",
+        "--persona=pedantic",
+        "$(rootpath dependabot.yaml)",
+        "$(rootpaths :workflows)",
+    ],
+    data = [
+        "dependabot.yaml",
+        ":workflows",
+    ],
+    tags = ["lint"],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]),
+    visibility = ["//:__subpackages__"],
+)

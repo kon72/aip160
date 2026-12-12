@@ -1,0 +1,244 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AIP-160 conformance test file",
+  "description": "One suite of conformance tests for AIP-160 filtering implementations. docs/spec.md defines the expected results.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["suite", "tests"],
+  "properties": {
+    "suite": {
+      "description": "The path of this file under testdata/, without the .json extension.",
+      "type": "string",
+      "pattern": "^parse/[a-z0-9_]+$"
+    },
+    "tests": {
+      "description": "The tests of the suite.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/definitions/test"}
+    }
+  },
+  "definitions": {
+    "test": {
+      "description": "One filter and the result that a conforming implementation produces for it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "rules"],
+      "allOf": [
+        {
+          "oneOf": [
+            {"required": ["filter"]},
+            {"required": ["filterUtf8"]},
+            {"required": ["filterUtf16"]}
+          ]
+        },
+        {"oneOf": [{"required": ["tree"]}, {"required": ["error"]}]}
+      ],
+      "dependencies": {
+        "canonical": ["tree"],
+        "filterUtf8": ["error"],
+        "filterUtf16": ["error"]
+      },
+      "properties": {
+        "name": {
+          "description": "The name of the test, which is unique within the suite.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "rules": {
+          "description": "The identifiers of the rules in docs/spec.md that the test checks, such as TOKEN-3.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Z]+-[1-9][0-9]*$"}
+        },
+        "filter": {
+          "description": "The filter to parse.",
+          "type": "string"
+        },
+        "filterUtf8": {
+          "description": "The filter as UTF-8 bytes in hexadecimal, separated by spaces, such as 61 FF 62. Set it in place of filter when the bytes are not valid UTF-8, which a JSON string cannot hold.",
+          "type": "string",
+          "pattern": "^[0-9A-F]{2}( [0-9A-F]{2})*$"
+        },
+        "filterUtf16": {
+          "description": "The filter as UTF-16 code units in hexadecimal, separated by spaces, such as 0061 D800 0062. Set it in place of filter when the code units include a lone surrogate, which JSON parsers decode in different ways.",
+          "type": "string",
+          "pattern": "^[0-9A-F]{4}( [0-9A-F]{4})*$"
+        },
+        "lengthLimit": {
+          "description": "The length limit of the parse, as LIMIT-1 in docs/spec.md defines it. Without it, the parse has the default limit.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "depthLimit": {
+          "description": "The depth limit of the parse, as LIMIT-2 in docs/spec.md defines it. Without it, the parse has the default limit.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "tree": {
+          "description": "The tree of the filter. Set it when the filter is valid.",
+          "$ref": "#/definitions/tree"
+        },
+        "canonical": {
+          "description": "The canonical form of the filter. Set it only together with tree.",
+          "type": "string"
+        },
+        "error": {
+          "description": "The error that parsing reports. Set it when the filter is invalid.",
+          "$ref": "#/definitions/error"
+        }
+      }
+    },
+    "tree": {
+      "description": "The tree of a valid filter, in the encoding of TREE-5 in docs/spec.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"const": "filter"},
+        "expression": {
+          "description": "The node of the expression, which the empty filter does not have.",
+          "$ref": "#/definitions/node"
+        }
+      }
+    },
+    "node": {
+      "description": "A node of a tree.",
+      "oneOf": [
+        {"$ref": "#/definitions/operatorNode"},
+        {"$ref": "#/definitions/notNode"},
+        {"$ref": "#/definitions/restrictionNode"},
+        {"$ref": "#/definitions/memberNode"},
+        {"$ref": "#/definitions/callNode"},
+        {"$ref": "#/definitions/valueNode"}
+      ]
+    },
+    "operatorNode": {
+      "description": "A node of the kind and, sequence, or or.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "start", "end", "operands"],
+      "properties": {
+        "kind": {"enum": ["and", "sequence", "or"]},
+        "start": {"$ref": "#/definitions/position"},
+        "end": {"$ref": "#/definitions/position"},
+        "operands": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"$ref": "#/definitions/node"}
+        }
+      }
+    },
+    "notNode": {
+      "description": "A node of the kind not.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "start", "end", "operator", "operand"],
+      "properties": {
+        "kind": {"const": "not"},
+        "start": {"$ref": "#/definitions/position"},
+        "end": {"$ref": "#/definitions/position"},
+        "operator": {"enum": ["NOT", "-"]},
+        "operand": {"$ref": "#/definitions/node"}
+      }
+    },
+    "restrictionNode": {
+      "description": "A node of the kind restriction.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "start",
+        "end",
+        "comparable",
+        "comparator",
+        "argument"
+      ],
+      "properties": {
+        "kind": {"const": "restriction"},
+        "start": {"$ref": "#/definitions/position"},
+        "end": {"$ref": "#/definitions/position"},
+        "comparable": {
+          "oneOf": [
+            {"$ref": "#/definitions/valueNode"},
+            {"$ref": "#/definitions/memberNode"},
+            {"$ref": "#/definitions/callNode"}
+          ]
+        },
+        "comparator": {"enum": ["<=", "<", ">=", ">", "!=", "=", ":"]},
+        "argument": {"$ref": "#/definitions/node"}
+      }
+    },
+    "memberNode": {
+      "description": "A node of the kind member.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "start", "end", "value", "fields"],
+      "properties": {
+        "kind": {"const": "member"},
+        "start": {"$ref": "#/definitions/position"},
+        "end": {"$ref": "#/definitions/position"},
+        "value": {"$ref": "#/definitions/valueNode"},
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/definitions/valueNode"}
+        }
+      }
+    },
+    "callNode": {
+      "description": "A node of the kind call.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "start", "end", "name", "arguments"],
+      "properties": {
+        "kind": {"const": "call"},
+        "start": {"$ref": "#/definitions/position"},
+        "end": {"$ref": "#/definitions/position"},
+        "name": {"type": "string", "minLength": 1},
+        "arguments": {"type": "array", "items": {"$ref": "#/definitions/node"}}
+      }
+    },
+    "valueNode": {
+      "description": "A node of the kind text or string.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "start", "end", "value"],
+      "properties": {
+        "kind": {"enum": ["text", "string"]},
+        "start": {"$ref": "#/definitions/position"},
+        "end": {"$ref": "#/definitions/position"},
+        "value": {"type": "string"}
+      }
+    },
+    "position": {
+      "description": "A position in the filter, in characters from its start.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "error": {
+      "description": "The error of an invalid filter: its code and its span, as ERROR-1 in docs/spec.md defines them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "start", "end"],
+      "properties": {
+        "code": {
+          "description": "The error code.",
+          "enum": [
+            "FILTER_TOO_LONG",
+            "INVALID_ENCODING",
+            "INVALID_CHARACTER",
+            "UNTERMINATED_STRING",
+            "INVALID_ESCAPE",
+            "UNEXPECTED_TOKEN",
+            "UNEXPECTED_END",
+            "NESTING_TOO_DEEP"
+          ]
+        },
+        "start": {"$ref": "#/definitions/position"},
+        "end": {"$ref": "#/definitions/position"}
+      }
+    }
+  }
+}

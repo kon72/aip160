@@ -1,0 +1,7 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+ignore_directories([
+    "**/node_modules",
+    "tools/.bazel_env",
+])

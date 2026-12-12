@@ -1,0 +1,68 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@bazel_env.bzl", "bazel_env")
+load("@bazelrc-preset.bzl", "bazelrc_preset")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+bazelrc_preset(
+    name = "preset",
+    strict = True,
+)
+
+bazel_env(
+    name = "bazel_env",
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    toolchains = {
+        "nodejs": "@nodejs_toolchains//:resolved_toolchain",
+    },
+    tools = {
+        "actionlint": "@multitool//tools/actionlint",
+        "addlicense": "@multitool//tools/addlicense",
+        "buildifier": "@buildifier_prebuilt//:buildifier",
+        "go": "@rules_go//go",
+        "golangci-lint": "@multitool//tools/golangci-lint",
+        "node": "$(NODE_PATH)",
+        "pnpm": "@pnpm",
+        "shellcheck": "@aspect_rules_lint//lint:shellcheck_bin",
+        "shfmt": "@aspect_rules_lint//format:shfmt",
+        "vale": "@multitool//tools/vale",
+        "yamlfmt": "@aspect_rules_lint//format:yamlfmt",
+        "zizmor": "@multitool//tools/zizmor",
+    },
+    visibility = ["//:__pkg__"],
+)
+
+# Fails when Git knows a file that //:all_files does not have. The test reads
+# the source tree in place, so Bazel cannot sandbox or cache it.
+sh_test(
+    name = "all_files_test",
+    size = "small",
+    srcs = ["all_files_test.sh"],
+    args = [
+        "$(rootpath //:MODULE.bazel)",
+        "$(rootpaths //:all_files)",
+    ],
+    data = [
+        "//:MODULE.bazel",
+        "//:all_files",
+    ],
+    tags = [
+        "external",
+        "no-cache",
+        "no-sandbox",
+    ],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]) + [
+        "//tools/format:all_files",
+        "//tools/lint:all_files",
+    ],
+    visibility = ["//:__subpackages__"],
+)

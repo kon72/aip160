@@ -1,0 +1,70 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@bazel_lib//lib:copy_to_bin.bzl", "copy_to_bin")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# Node.js programs under Bazel read their data from the output tree, so this
+# target copies the test data and its schema there.
+copy_to_bin(
+    name = "testdata",
+    srcs = glob(["testdata/**/*.json"]) + ["schema/test_file.schema.json"],
+    visibility = ["//javascript/filter:__pkg__"],
+)
+
+go_library(
+    name = "conformance",
+    srcs = ["conformance.go"],
+    embedsrcs = [
+        "testdata/parse/canonical_form.json",
+        "testdata/parse/characters.json",
+        "testdata/parse/errors.json",
+        "testdata/parse/expressions.json",
+        "testdata/parse/limits.json",
+        "testdata/parse/members_and_calls.json",
+        "testdata/parse/negation.json",
+        "testdata/parse/strings.json",
+        "testdata/parse/tokens.json",
+        "testdata/parse/trees.json",
+        "testdata/parse/values.json",
+    ],
+    importpath = "github.com/kon72/aip160/conformance",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "conformance_test",
+    size = "small",
+    srcs = [
+        "conformance_test.go",
+        "coverage_test.go",
+        "differential_test.go",
+    ],
+    # The differential test starts the testee programs and replays the fuzz
+    # corpus through them.
+    data = [
+        "//:docs/spec.md",
+        "//go/filter:fuzz_corpus",
+        "//go/internal/testee",
+        "//javascript/filter:testee",
+    ],
+    env = {
+        "AIP160_FUZZ_CORPUS": "$(rlocationpaths //go/filter:fuzz_corpus)",
+        "AIP160_TESTEES": " ".join([
+            "$(rlocationpath //go/internal/testee)",
+            "$(rlocationpath //javascript/filter:testee)",
+        ]),
+    },
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":conformance",
+        "@com_github_google_go_cmp//cmp",
+    ],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]),
+    visibility = ["//:__subpackages__"],
+)

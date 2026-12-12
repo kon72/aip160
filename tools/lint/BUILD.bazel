@@ -1,0 +1,117 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
+load("@buildifier_prebuilt//:rules.bzl", "buildifier_test")
+load("@npm//:eslint/package_json.bzl", eslint_bin = "bin")
+load(
+    ":linters.bzl",
+    "eslint_test",
+    "golangci_lint_test",
+    "license_test",
+    "shellcheck_test",
+    "vale_test",
+)
+load(":starlark_files.bzl", "starlark_files")
+
+# The ESLint aspect in linters.bzl runs this program. The report formatter of
+# rules_lint imports chalk, and ESLint 10 no longer depends on that package.
+eslint_bin.eslint_binary(
+    name = "eslint",
+    data = ["//:node_modules/chalk"],
+)
+
+eslint_test(
+    name = "eslint_test",
+    size = "small",
+    srcs = [
+        "//javascript/filter",
+        "//javascript/filter:filter_test_lib",
+    ],
+    tags = ["lint"],
+    # On Windows, the native launcher of rules_js 3.6.1 does not write the exit
+    # code file that the ESLint aspect reads.
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+)
+
+golangci_lint_test(
+    name = "golangci_lint_test",
+    size = "small",
+    srcs = [
+        "//conformance",
+        "//conformance:conformance_test",
+        "//go/filter",
+        "//go/filter:filter_test",
+        "//go/internal/testee:testee_test",
+        "//go/internal/tree",
+        "//go/internal/tree:tree_test",
+        "//tools/lint/gopackagesdriver:gopackagesdriver_test",
+    ],
+    tags = ["lint"],
+)
+
+# The styles directory that Vale reads under Bazel. It holds the pinned Google
+# style package and the grammars that find the comments in source files. Outside
+# Bazel, `vale sync` downloads the same files to .vale/styles.
+copy_to_directory(
+    name = "vale_styles",
+    srcs = [
+        "@vale_google//:Google",
+        "@vale_grammar_go//:config/grammars/go.wasm",
+        "@vale_grammar_javascript//:config/grammars/javascript.wasm",
+        "@vale_grammar_typescript//:config/grammars/typescript.wasm",
+    ],
+    include_external_repositories = ["*vale_*"],
+)
+
+# Checks prose against the Google developer documentation style guide. Vale
+# checks the files that a section of .vale.ini names and skips the others. Only
+# errors fail the test. An editor also shows the warnings.
+vale_test(
+    name = "vale_test",
+    size = "small",
+    srcs = ["//:all_files"],
+    tags = ["lint"],
+)
+
+# Checks that source files start with a license header. addlicense skips the
+# file types that it does not know, such as JSON and Markdown.
+license_test(
+    name = "license_test",
+    size = "small",
+    srcs = ["//:all_files"],
+    tags = ["lint"],
+)
+
+shellcheck_test(
+    name = "shellcheck_test",
+    size = "small",
+    srcs = ["//:all_files"],
+    tags = ["lint"],
+)
+
+starlark_files(
+    name = "starlark_files",
+    testonly = True,
+    srcs = ["//:all_files"],
+)
+
+buildifier_test(
+    name = "buildifier_test",
+    size = "small",
+    srcs = [":starlark_files"],
+    lint_mode = "warn",
+    lint_warnings = ["all"],
+    mode = "check",
+    tags = ["lint"],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]) + ["//tools/lint/gopackagesdriver:all_files"],
+    visibility = ["//:__subpackages__"],
+)

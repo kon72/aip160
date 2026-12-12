@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+# Generated files. GitHub collapses them in diffs, and the formatters skip them.
+MODULE.bazel.lock linguist-generated=true
+go.sum linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+tools/preset.bazelrc linguist-generated=true

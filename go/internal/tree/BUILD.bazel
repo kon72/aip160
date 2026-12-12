@@ -1,0 +1,33 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "tree",
+    srcs = ["tree.go"],
+    importpath = "github.com/kon72/aip160/go/internal/tree",
+    visibility = [
+        "//go:__subpackages__",
+        "//tools/lint:__pkg__",
+    ],
+    deps = ["//go/filter"],
+)
+
+go_test(
+    name = "tree_test",
+    size = "small",
+    srcs = ["tree_test.go"],
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":tree",
+        "//go/filter",
+    ],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]),
+    visibility = ["//:__subpackages__"],
+)

@@ -1,0 +1,11 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+packages:
+  - javascript
+
+allowBuilds: {}
+
+# rules_js lays out node_modules without hoisting, so a package can import only
+# the dependencies that it declares. This makes pnpm do the same.
+hoist: false

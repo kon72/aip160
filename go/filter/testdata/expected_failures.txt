@@ -1,0 +1,5 @@
+# Conformance tests that the Go implementation fails.
+#
+# Each line holds one test ID, which is the suite and the test name joined by a
+# slash. A listed test must fail. When it passes, TestConformance reports an
+# error until you remove the line. This list must be empty at every release.

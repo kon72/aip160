@@ -1,0 +1,12 @@
+# Bazel
+/bazel-*
+/tools/.bazel_env
+/user.bazelrc
+
+# Node.js
+node_modules/
+
+# Vale packages and grammars that `vale sync` downloads
+/.vale/styles/Google/
+/.vale/styles/.vale-config/
+/.vale/styles/config/grammars/

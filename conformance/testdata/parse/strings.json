@@ -1,0 +1,630 @@
+{
+  "suite": "parse/strings",
+  "tests": [
+    {
+      "name": "single_quoted_string",
+      "rules": ["STRING-1"],
+      "filter": "msg != 'hello'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 14,
+          "comparable": {
+            "kind": "text",
+            "start": 0,
+            "end": 3,
+            "value": "msg"
+          },
+          "comparator": "!=",
+          "argument": {
+            "kind": "string",
+            "start": 7,
+            "end": 14,
+            "value": "hello"
+          }
+        }
+      }
+    },
+    {
+      "name": "double_quoted_string",
+      "rules": ["STRING-1"],
+      "filter": "a > \"foo\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": ">",
+          "argument": {"kind": "string", "start": 4, "end": 9, "value": "foo"}
+        }
+      }
+    },
+    {
+      "name": "double_quote_in_single_quotes",
+      "rules": ["STRING-1"],
+      "filter": "a = '\"'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 7, "value": "\""}
+        }
+      }
+    },
+    {
+      "name": "dot_in_string",
+      "rules": ["STRING-1"],
+      "filter": "-file:\".java\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 13,
+          "operator": "-",
+          "operand": {
+            "kind": "restriction",
+            "start": 1,
+            "end": 13,
+            "comparable": {
+              "kind": "text",
+              "start": 1,
+              "end": 5,
+              "value": "file"
+            },
+            "comparator": ":",
+            "argument": {
+              "kind": "string",
+              "start": 6,
+              "end": 13,
+              "value": ".java"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "single_quote_in_double_quotes",
+      "rules": ["STRING-1"],
+      "filter": "a = \"'\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 7, "value": "'"}
+        }
+      }
+    },
+    {
+      "name": "empty_string",
+      "rules": ["STRING-1"],
+      "filter": "a = \"\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 6,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 6, "value": ""}
+        }
+      }
+    },
+    {
+      "name": "escaped_double_quote",
+      "rules": ["STRING-2"],
+      "filter": "a = \"a\\\"b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 10,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 10,
+            "value": "a\"b"
+          }
+        }
+      }
+    },
+    {
+      "name": "escaped_single_quote",
+      "rules": ["STRING-2"],
+      "filter": "a = 'a\\'b'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 10,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 10,
+            "value": "a'b"
+          }
+        }
+      }
+    },
+    {
+      "name": "unicode_escape",
+      "rules": ["STRING-2"],
+      "filter": "a = \"\\u00E9\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 12, "value": "é"}
+        }
+      }
+    },
+    {
+      "name": "unicode_escape_has_four_digits",
+      "rules": ["STRING-2"],
+      "filter": "a = \"\\u0041BC\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 14,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 14,
+            "value": "ABC"
+          }
+        }
+      }
+    },
+    {
+      "name": "single_character_escapes_in_double_quotes",
+      "rules": ["STRING-2"],
+      "filter": "a = \"\\\\\\\"\\'\\b\\f\\n\\r\\t\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 22,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 22,
+            "value": "\\\"'\u0008\u000C\n\r\t"
+          }
+        }
+      }
+    },
+    {
+      "name": "single_character_escapes_in_single_quotes",
+      "rules": ["STRING-2"],
+      "filter": "a = '\\\\\\\"\\'\\b\\f\\n\\r\\t'",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 22,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 22,
+            "value": "\\\"'\u0008\u000C\n\r\t"
+          }
+        }
+      }
+    },
+    {
+      "name": "unicode_escape_with_lowercase_digits",
+      "rules": ["STRING-2"],
+      "filter": "a = \"\\u00e9\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 12, "value": "é"}
+        }
+      }
+    },
+    {
+      "name": "unicode_escape_with_lowercase_a",
+      "rules": ["STRING-2"],
+      "filter": "a = \"\\u000a\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 12, "value": "\n"}
+        }
+      }
+    },
+    {
+      "name": "unicode_escape_of_control_character",
+      "rules": ["STRING-2"],
+      "filter": "a = \"\\u0000\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 12,
+            "value": "\u0000"
+          }
+        }
+      }
+    },
+    {
+      "name": "hex_escape",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\x41\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 7}
+    },
+    {
+      "name": "eight_digit_unicode_escape",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\U0001F600\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 7}
+    },
+    {
+      "name": "surrogate_pair_escape",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\ud83d\\ude00\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 11}
+    },
+    {
+      "name": "escaped_asterisk",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\*\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 7}
+    },
+    {
+      "name": "supplementary_character_in_string",
+      "rules": ["STRING-3"],
+      "filter": "a = \"😀\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 7, "value": "😀"}
+        }
+      }
+    },
+    {
+      "name": "escape_before_surrogates",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\uD7FF\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 12,
+            "value": "\uD7FF"
+          }
+        }
+      }
+    },
+    {
+      "name": "escape_of_first_surrogate",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\uD800\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 11}
+    },
+    {
+      "name": "escape_of_last_surrogate",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\uDFFF\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 11}
+    },
+    {
+      "name": "escape_after_surrogates",
+      "rules": ["STRING-3"],
+      "filter": "a = \"\\uE000\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 12,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 12,
+            "value": "\uE000"
+          }
+        }
+      }
+    },
+    {
+      "name": "unicode_escape_with_lowercase_g",
+      "rules": ["STRING-3", "STRING-2"],
+      "filter": "a = \"\\u00g0\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "unicode_escape_with_uppercase_g",
+      "rules": ["STRING-3", "STRING-2"],
+      "filter": "a = \"\\u00G0\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "unicode_escape_with_slash",
+      "rules": ["STRING-3", "STRING-2"],
+      "filter": "a = \"\\u00/0\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "unicode_escape_with_colon",
+      "rules": ["STRING-3", "STRING-2"],
+      "filter": "a = \"\\u00:0\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "unicode_escape_with_at_sign",
+      "rules": ["STRING-3", "STRING-2"],
+      "filter": "a = \"\\u00@0\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "unicode_escape_with_backtick",
+      "rules": ["STRING-3", "STRING-2"],
+      "filter": "a = \"\\u00`0\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 9}
+    },
+    {
+      "name": "unicode_escape_with_fullwidth_digit",
+      "rules": ["STRING-3", "STRING-2"],
+      "filter": "a = \"\\u000\uFF11\"",
+      "error": {"code": "INVALID_ESCAPE", "start": 5, "end": 10}
+    },
+    {
+      "name": "raw_tab_in_string",
+      "rules": ["STRING-4"],
+      "filter": "a = \"a\tb\"",
+      "error": {"code": "INVALID_CHARACTER", "start": 6, "end": 7}
+    },
+    {
+      "name": "raw_next_line_in_string",
+      "rules": ["STRING-4"],
+      "filter": "a = \"a\u0085b\"",
+      "error": {"code": "INVALID_CHARACTER", "start": 6, "end": 7}
+    },
+    {
+      "name": "raw_no_break_space_in_string",
+      "rules": ["STRING-4"],
+      "filter": "a = \"a\u00A0b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 9,
+            "value": "a\u00A0b"
+          }
+        }
+      }
+    },
+    {
+      "name": "raw_line_feed_in_string",
+      "rules": ["STRING-4"],
+      "filter": "a = \"a\nb\"",
+      "error": {"code": "INVALID_CHARACTER", "start": 6, "end": 7}
+    },
+    {
+      "name": "raw_carriage_return_in_single_quotes",
+      "rules": ["STRING-4"],
+      "filter": "a = 'a\rb'",
+      "error": {"code": "INVALID_CHARACTER", "start": 6, "end": 7}
+    },
+    {
+      "name": "raw_null_in_string",
+      "rules": ["STRING-4"],
+      "filter": "a = \"a\u0000b\"",
+      "error": {"code": "INVALID_CHARACTER", "start": 6, "end": 7}
+    },
+    {
+      "name": "raw_delete_in_string",
+      "rules": ["STRING-4"],
+      "filter": "a = \"a\u007Fb\"",
+      "error": {"code": "INVALID_CHARACTER", "start": 6, "end": 7}
+    },
+    {
+      "name": "raw_line_separator_in_string",
+      "rules": ["STRING-4"],
+      "filter": "a = \"a\u2028b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {
+            "kind": "string",
+            "start": 4,
+            "end": 9,
+            "value": "a\u2028b"
+          }
+        }
+      }
+    },
+    {
+      "name": "unterminated_double_quoted_string",
+      "rules": ["STRING-5"],
+      "filter": "a = \"foo",
+      "error": {"code": "UNTERMINATED_STRING", "start": 4, "end": 8}
+    },
+    {
+      "name": "unterminated_single_quoted_string",
+      "rules": ["STRING-5"],
+      "filter": "a = 'foo",
+      "error": {"code": "UNTERMINATED_STRING", "start": 4, "end": 8}
+    },
+    {
+      "name": "escaped_closing_quote",
+      "rules": ["STRING-5"],
+      "filter": "a = \"foo\\\"",
+      "error": {"code": "UNTERMINATED_STRING", "start": 4, "end": 10}
+    },
+    {
+      "name": "doubled_double_quote",
+      "rules": ["STRING-6"],
+      "filter": "\"a\"\"b\"",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 6}
+    },
+    {
+      "name": "doubled_single_quote",
+      "rules": ["STRING-6"],
+      "filter": "'a''b'",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 6}
+    },
+    {
+      "name": "string_followed_by_text",
+      "rules": ["STRING-6"],
+      "filter": "\"a\"b",
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 4}
+    },
+    {
+      "name": "sequence_of_strings",
+      "rules": ["STRING-6"],
+      "filter": "\"a\" \"b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 7,
+          "operands": [
+            {"kind": "string", "start": 0, "end": 3, "value": "a"},
+            {"kind": "string", "start": 4, "end": 7, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "string_argument",
+      "rules": ["STRING-7"],
+      "filter": "a = \"foo\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 9, "value": "foo"}
+        }
+      }
+    },
+    {
+      "name": "text_argument",
+      "rules": ["STRING-7"],
+      "filter": "a = foo",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 7, "value": "foo"}
+        }
+      }
+    },
+    {
+      "name": "string_as_member_value",
+      "rules": ["STRING-7"],
+      "filter": "\"a\".b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "member",
+          "start": 0,
+          "end": 5,
+          "value": {"kind": "string", "start": 0, "end": 3, "value": "a"},
+          "fields": [{"kind": "text", "start": 4, "end": 5, "value": "b"}]
+        }
+      }
+    },
+    {
+      "name": "string_as_member_field",
+      "rules": ["STRING-7"],
+      "filter": "a.\"b\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "member",
+          "start": 0,
+          "end": 5,
+          "value": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "fields": [{"kind": "string", "start": 2, "end": 5, "value": "b"}]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "suite": "parse/limits",
+  "tests": [
+    {
+      "name": "length_at_limit",
+      "rules": ["LIMIT-1"],
+      "filter": "abc",
+      "lengthLimit": 3,
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 0, "end": 3, "value": "abc"}
+      }
+    },
+    {
+      "name": "length_over_limit",
+      "rules": ["LIMIT-1"],
+      "filter": "abcd",
+      "lengthLimit": 3,
+      "error": {"code": "FILTER_TOO_LONG", "start": 3, "end": 4}
+    },
+    {
+      "name": "length_far_over_limit",
+      "rules": ["LIMIT-1"],
+      "filter": "a AND b",
+      "lengthLimit": 3,
+      "error": {"code": "FILTER_TOO_LONG", "start": 3, "end": 7}
+    },
+    {
+      "name": "whitespace_counts_toward_length",
+      "rules": ["LIMIT-1"],
+      "filter": " a ",
+      "lengthLimit": 2,
+      "error": {"code": "FILTER_TOO_LONG", "start": 2, "end": 3}
+    },
+    {
+      "name": "length_at_limit_with_supplementary_character",
+      "rules": ["LIMIT-1"],
+      "filter": "😀",
+      "lengthLimit": 1,
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 0, "end": 1, "value": "😀"}
+      }
+    },
+    {
+      "name": "length_at_limit_with_last_code_point",
+      "rules": ["LIMIT-1"],
+      "filter": "\uDBFF\uDFFF",
+      "lengthLimit": 1,
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "text",
+          "start": 0,
+          "end": 1,
+          "value": "\uDBFF\uDFFF"
+        }
+      }
+    },
+    {
+      "name": "length_over_limit_with_supplementary_character",
+      "rules": ["LIMIT-1"],
+      "filter": "😀😀",
+      "lengthLimit": 1,
+      "error": {"code": "FILTER_TOO_LONG", "start": 1, "end": 2}
+    },
+    {
+      "name": "length_over_limit_with_invalid_byte",
+      "rules": ["LIMIT-1"],
+      "filterUtf8": "61 FF",
+      "lengthLimit": 1,
+      "error": {"code": "FILTER_TOO_LONG", "start": 1, "end": 2}
+    },
+    {
+      "name": "length_over_limit_with_truncated_sequence",
+      "rules": ["LIMIT-1"],
+      "filterUtf8": "F0 9F 98",
+      "lengthLimit": 2,
+      "error": {"code": "FILTER_TOO_LONG", "start": 2, "end": 3}
+    },
+    {
+      "name": "length_over_limit_with_lone_surrogate",
+      "rules": ["LIMIT-1"],
+      "filterUtf16": "0061 D800",
+      "lengthLimit": 1,
+      "error": {"code": "FILTER_TOO_LONG", "start": 1, "end": 2}
+    },
+    {
+      "name": "length_at_limit_with_lone_surrogate",
+      "rules": ["LIMIT-1", "CHAR-1"],
+      "filterUtf16": "D83D DE00 DC00",
+      "lengthLimit": 2,
+      "error": {"code": "INVALID_ENCODING", "start": 1, "end": 2}
+    },
+    {
+      "name": "length_over_limit_with_two_high_surrogates",
+      "rules": ["LIMIT-1"],
+      "filterUtf16": "D83D D83D 0061",
+      "lengthLimit": 2,
+      "error": {"code": "FILTER_TOO_LONG", "start": 2, "end": 3}
+    },
+    {
+      "name": "length_checked_before_tokens",
+      "rules": ["LIMIT-1", "ERROR-2"],
+      "filter": "a = \"foo",
+      "lengthLimit": 3,
+      "error": {"code": "FILTER_TOO_LONG", "start": 3, "end": 8}
+    },
+    {
+      "name": "groups_at_depth_limit",
+      "rules": ["LIMIT-2"],
+      "filter": "((a))",
+      "depthLimit": 2,
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 2, "end": 3, "value": "a"}
+      }
+    },
+    {
+      "name": "groups_over_depth_limit",
+      "rules": ["LIMIT-2"],
+      "filter": "(((a)))",
+      "depthLimit": 2,
+      "error": {"code": "NESTING_TOO_DEEP", "start": 2, "end": 3}
+    },
+    {
+      "name": "calls_at_depth_limit",
+      "rules": ["LIMIT-2"],
+      "filter": "call(call(a))",
+      "depthLimit": 2,
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 13,
+          "name": "call",
+          "arguments": [
+            {
+              "kind": "call",
+              "start": 5,
+              "end": 12,
+              "name": "call",
+              "arguments": [
+                {"kind": "text", "start": 10, "end": 11, "value": "a"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "calls_over_depth_limit",
+      "rules": ["LIMIT-2"],
+      "filter": "call(call(call(a)))",
+      "depthLimit": 2,
+      "error": {"code": "NESTING_TOO_DEEP", "start": 14, "end": 15}
+    },
+    {
+      "name": "group_and_call_at_depth_limit",
+      "rules": ["LIMIT-2"],
+      "filter": "(call(a))",
+      "depthLimit": 2,
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 1,
+          "end": 8,
+          "name": "call",
+          "arguments": [{"kind": "text", "start": 6, "end": 7, "value": "a"}]
+        }
+      }
+    },
+    {
+      "name": "group_and_call_over_depth_limit",
+      "rules": ["LIMIT-2"],
+      "filter": "((call(a)))",
+      "depthLimit": 2,
+      "error": {"code": "NESTING_TOO_DEEP", "start": 6, "end": 7}
+    },
+    {
+      "name": "sibling_groups_do_not_add_depth",
+      "rules": ["LIMIT-2"],
+      "filter": "(a) (b)",
+      "depthLimit": 1,
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 7,
+          "operands": [
+            {"kind": "text", "start": 1, "end": 2, "value": "a"},
+            {"kind": "text", "start": 5, "end": 6, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "sibling_calls_do_not_add_depth",
+      "rules": ["LIMIT-2"],
+      "filter": "call(a) call(b)",
+      "depthLimit": 1,
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 15,
+          "operands": [
+            {
+              "kind": "call",
+              "start": 0,
+              "end": 7,
+              "name": "call",
+              "arguments": [
+                {"kind": "text", "start": 5, "end": 6, "value": "a"}
+              ]
+            },
+            {
+              "kind": "call",
+              "start": 8,
+              "end": 15,
+              "name": "call",
+              "arguments": [
+                {"kind": "text", "start": 13, "end": 14, "value": "b"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "token_error_before_nesting_error",
+      "rules": ["LIMIT-2", "ERROR-2"],
+      "filter": "(((a!)))",
+      "depthLimit": 2,
+      "error": {"code": "INVALID_CHARACTER", "start": 4, "end": 5}
+    },
+    {
+      "name": "nesting_error_before_later_grammar_error",
+      "rules": ["LIMIT-2", "ERROR-2"],
+      "filter": "((a",
+      "depthLimit": 1,
+      "error": {"code": "NESTING_TOO_DEEP", "start": 1, "end": 2}
+    },
+    {
+      "name": "earlier_grammar_error_before_nesting_error",
+      "rules": ["LIMIT-2", "ERROR-2"],
+      "filter": "a) ((b))",
+      "depthLimit": 1,
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 1, "end": 2}
+    },
+    {
+      "name": "unexpected_parenthesis_over_depth_limit",
+      "rules": ["LIMIT-2", "ERROR-2"],
+      "filter": "(a.(b))",
+      "depthLimit": 1,
+      "error": {"code": "UNEXPECTED_TOKEN", "start": 3, "end": 4}
+    },
+    {
+      "name": "length_checked_before_nesting",
+      "rules": ["LIMIT-1", "LIMIT-2", "ERROR-2"],
+      "filter": "((a))",
+      "lengthLimit": 3,
+      "depthLimit": 1,
+      "error": {"code": "FILTER_TOO_LONG", "start": 3, "end": 5}
+    }
+  ]
+}

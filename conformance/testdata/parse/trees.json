@@ -1,0 +1,286 @@
+{
+  "suite": "parse/trees",
+  "tests": [
+    {
+      "name": "and_of_sequence_and_text",
+      "rules": ["TREE-1"],
+      "filter": "a b AND c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 9,
+          "operands": [
+            {
+              "kind": "sequence",
+              "start": 0,
+              "end": 3,
+              "operands": [
+                {"kind": "text", "start": 0, "end": 1, "value": "a"},
+                {"kind": "text", "start": 2, "end": 3, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 8, "end": 9, "value": "c"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "not_of_restriction",
+      "rules": ["TREE-1", "TREE-5"],
+      "filter": "-file:\".java\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 13,
+          "operator": "-",
+          "operand": {
+            "kind": "restriction",
+            "start": 1,
+            "end": 13,
+            "comparable": {
+              "kind": "text",
+              "start": 1,
+              "end": 5,
+              "value": "file"
+            },
+            "comparator": ":",
+            "argument": {
+              "kind": "string",
+              "start": 6,
+              "end": 13,
+              "value": ".java"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "call_with_string",
+      "rules": ["TREE-1"],
+      "filter": "math.mem('30mb')",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "call",
+          "start": 0,
+          "end": 16,
+          "name": "math.mem",
+          "arguments": [
+            {"kind": "string", "start": 9, "end": 15, "value": "30mb"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "single_text",
+      "rules": ["TOKEN-3", "TREE-2"],
+      "filter": "a",
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 0, "end": 1, "value": "a"}
+      },
+      "canonical": "a"
+    },
+    {
+      "name": "member_with_one_field",
+      "rules": ["TREE-2"],
+      "filter": "a.b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "member",
+          "start": 0,
+          "end": 3,
+          "value": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "fields": [{"kind": "text", "start": 2, "end": 3, "value": "b"}]
+        }
+      }
+    },
+    {
+      "name": "restriction_of_two_texts",
+      "rules": ["TREE-2"],
+      "filter": "a = b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 5,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 5, "value": "b"}
+        }
+      }
+    },
+    {
+      "name": "group_of_text",
+      "rules": ["TREE-3"],
+      "filter": "(a)",
+      "tree": {
+        "kind": "filter",
+        "expression": {"kind": "text", "start": 1, "end": 2, "value": "a"}
+      }
+    },
+    {
+      "name": "nested_groups",
+      "rules": ["TREE-3"],
+      "filter": "((a AND b))",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 2,
+          "end": 9,
+          "operands": [
+            {"kind": "text", "start": 2, "end": 3, "value": "a"},
+            {"kind": "text", "start": 8, "end": 9, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "group_keeps_and_node",
+      "rules": ["TREE-3"],
+      "filter": "(a AND b) AND c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 15,
+          "operands": [
+            {
+              "kind": "and",
+              "start": 1,
+              "end": 8,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 7, "end": 8, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 14, "end": 15, "value": "c"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "and_with_three_operands",
+      "rules": ["TREE-3"],
+      "filter": "a AND b AND c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "and",
+          "start": 0,
+          "end": 13,
+          "operands": [
+            {"kind": "text", "start": 0, "end": 1, "value": "a"},
+            {"kind": "text", "start": 6, "end": 7, "value": "b"},
+            {"kind": "text", "start": 12, "end": 13, "value": "c"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "group_keeps_sequence_node",
+      "rules": ["TREE-3"],
+      "filter": "(a b) c",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 7,
+          "operands": [
+            {
+              "kind": "sequence",
+              "start": 1,
+              "end": 4,
+              "operands": [
+                {"kind": "text", "start": 1, "end": 2, "value": "a"},
+                {"kind": "text", "start": 3, "end": 4, "value": "b"}
+              ]
+            },
+            {"kind": "text", "start": 6, "end": 7, "value": "c"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "string_includes_quotes",
+      "rules": ["TREE-4"],
+      "filter": "a = \"foo\"",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 9,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "string", "start": 4, "end": 9, "value": "foo"}
+        }
+      }
+    },
+    {
+      "name": "parentheses_around_node",
+      "rules": ["TREE-4"],
+      "filter": "NOT (a OR b)",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "not",
+          "start": 0,
+          "end": 12,
+          "operator": "NOT",
+          "operand": {
+            "kind": "or",
+            "start": 5,
+            "end": 11,
+            "operands": [
+              {"kind": "text", "start": 5, "end": 6, "value": "a"},
+              {"kind": "text", "start": 10, "end": 11, "value": "b"}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "parentheses_among_operands",
+      "rules": ["TREE-4"],
+      "filter": "(a) b",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "sequence",
+          "start": 0,
+          "end": 5,
+          "operands": [
+            {"kind": "text", "start": 1, "end": 2, "value": "a"},
+            {"kind": "text", "start": 4, "end": 5, "value": "b"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "text_includes_minus_sign",
+      "rules": ["TREE-4"],
+      "filter": "a = -30",
+      "tree": {
+        "kind": "filter",
+        "expression": {
+          "kind": "restriction",
+          "start": 0,
+          "end": 7,
+          "comparable": {"kind": "text", "start": 0, "end": 1, "value": "a"},
+          "comparator": "=",
+          "argument": {"kind": "text", "start": 4, "end": 7, "value": "-30"}
+        }
+      }
+    }
+  ]
+}

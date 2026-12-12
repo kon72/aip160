@@ -1,0 +1,31 @@
+# Bazel settings for this repository. Put personal flags in user.bazelrc, which
+# Git ignores.
+
+# Takes the flags that bazelrc-preset.bzl recommends. Later lines override them.
+import %workspace%/tools/preset.bazelrc
+
+# Takes skipLibCheck from tsconfig.json. rules_ts has no default for it.
+common --@aspect_rules_ts//ts:skipLibCheck=honor_tsconfig
+
+# On CI, continue as much as possible after an error.
+common:ci --keep_going
+
+# Runs each test once in continuous integration, unlike the preset. The property
+# tests draw random inputs, so a second attempt can hide a bug.
+test:ci --flaky_test_attempts=default
+
+# Skips the lint and format tests.
+common:nolint --build_tag_filters=-format,-lint --test_tag_filters=-format,-lint
+
+# Creates symbolic links and runfiles trees on Windows, as
+# https://bazel.build/configure/windows#symlink suggests. Symbolic links need
+# Developer Mode or an administrator account.
+startup --windows_enable_symlinks
+common:windows --enable_runfiles
+
+# On Windows, the bash launcher of rules_js 3.6.1 finds no runfiles in a build
+# action. The native launcher does, but it needs the runfiles trees above to run
+# a test.
+common:windows --@aspect_rules_js//js:use_hermetic_launcher
+
+try-import %workspace%/user.bazelrc

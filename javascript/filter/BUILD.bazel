@@ -1,0 +1,116 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@aspect_rules_js//js:defs.bzl", "js_binary", "js_test")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+
+LIB_SRCS = glob(
+    ["**/*.ts"],
+    exclude = [
+        "**/*_test.ts",
+        "testing/**",
+    ],
+)
+
+TEST_SRCS = glob(
+    ["**/*.ts"],
+    exclude = LIB_SRCS,
+)
+
+NODE_VERSIONS = [
+    "node22",
+    "node24",
+    "node26",
+]
+
+NODE_PLATFORMS = {
+    "@bazel_tools//src/conditions:darwin_arm64": "darwin_arm64",
+    "@bazel_tools//src/conditions:darwin_x86_64": "darwin_amd64",
+    "@bazel_tools//src/conditions:linux_aarch64": "linux_arm64",
+    "@bazel_tools//src/conditions:linux_x86_64": "linux_amd64",
+}
+
+ts_project(
+    name = "filter",
+    srcs = LIB_SRCS,
+    declaration = True,
+    source_map = True,
+    transpiler = "tsc",
+    tsconfig = "//javascript:tsconfig_build",
+    visibility = [
+        "//javascript:__pkg__",
+        "//tools/lint:__pkg__",
+    ],
+    deps = ["//javascript:package_json"],
+)
+
+# Without a sandbox, as on Windows, tsc finds the sources of :filter and fails
+# when it compiles them again.
+ts_project(
+    name = "filter_test_lib",
+    testonly = True,
+    srcs = TEST_SRCS,
+    declaration = True,
+    source_map = True,
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    transpiler = "tsc",
+    tsconfig = "//javascript:tsconfig_test",
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":filter",
+        "//javascript:node_modules/@types/node",
+        "//javascript:node_modules/ajv",
+        "//javascript:node_modules/fast-check",
+        "//javascript:package_json",
+    ],
+)
+
+# One test target for each test file and each Node.js version. The name of a
+# target is the path of the file, without the extension and with "_" in place of
+# "/", and then the name of the toolchain, as in filter_test_node22.
+[
+    js_test(
+        name = "%s_%s" % (
+            src.removesuffix(".ts").replace("/", "_"),
+            node,
+        ),
+        size = "small",
+        data = [
+            "testdata/expected_failures.txt",
+            ":filter_test_lib",
+            "//conformance:testdata",
+        ],
+        entry_point = src.removesuffix(".ts") + ".js",
+        node_options = ["--enable-source-maps"],
+        node_toolchain = select({
+            condition: "@%s_%s//:toolchain" % (node, platform)
+            for condition, platform in NODE_PLATFORMS.items()
+        }),
+        target_compatible_with = select({
+            "@platforms//os:windows": ["@platforms//:incompatible"],
+            "//conditions:default": [],
+        }),
+    )
+    for src in TEST_SRCS
+    if src.endswith("_test.ts")
+    for node in NODE_VERSIONS
+]
+
+# The TypeScript testee of the differential test in //conformance.
+js_binary(
+    name = "testee",
+    testonly = True,
+    data = [":filter_test_lib"],
+    entry_point = "testing/testee.js",
+    visibility = ["//conformance:__pkg__"],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]),
+    visibility = ["//:__subpackages__"],
+)

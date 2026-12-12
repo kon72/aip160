@@ -1,0 +1,27 @@
+{
+  "name": "aip160",
+  "version": "0.0.0",
+  "description": "Parser and printer for AIP-160 filter expressions",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kon72/aip160.git",
+    "directory": "javascript"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./filter/index.d.ts",
+      "default": "./filter/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "ajv": "8.20.0",
+    "fast-check": "4.11.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "recommendations": [
+    "BazelBuild.vscode-bazel",
+    "ChrisChinchilla.vale-vscode",
+    "DavidAnson.vscode-markdownlint",
+    "EditorConfig.EditorConfig",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "github.vscode-github-actions",
+    "golang.go",
+    "jkillian.custom-local-formatters",
+    "mads-hartmann.bash-ide-vscode",
+    "redhat.vscode-yaml",
+    "stkb.rewrap"
+  ]
+}

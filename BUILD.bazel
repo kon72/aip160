@@ -1,0 +1,99 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@gazelle//:def.bzl", "gazelle", "gazelle_test")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@rules_go//go:def.bzl", "nogo")
+
+exports_files(
+    [
+        ".golangci.yaml",
+        ".shellcheckrc",
+        ".vale.ini",
+        "LICENSE",
+        "MODULE.bazel",
+        "docs/spec.md",
+    ],
+    visibility = ["//:__subpackages__"],
+)
+
+# Every file of the repository, for the tests that check all of it. Each package
+# has an all_files target for its own files, and its parent package lists that
+# target. The root package names its directories, because a glob over everything
+# would also match the files of Git and of Bazel.
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(
+        [
+            "*",
+            ".vale/styles/config/vocabularies/**",
+            ".vscode/**",
+            "docs/**",
+        ],
+        exclude = ["user.bazelrc"],
+    ) + [
+        "//.github:all_files",
+        "//conformance:all_files",
+        "//go:all_files",
+        "//javascript:all_files",
+        "//tools:all_files",
+    ],
+    tags = ["lint-with-vale"],
+    visibility = ["//:__subpackages__"],
+)
+
+# `bazel run //:format` formats every file of the workspace.
+alias(
+    name = "format",
+    actual = "//tools/format",
+)
+
+# `bazel run //:bazel_env` links the pinned tools under tools/.bazel_env/bin,
+# where direnv and the editor settings find them.
+alias(
+    name = "bazel_env",
+    actual = "//tools:bazel_env",
+)
+
+# Links the development tools of the root package.json to node_modules.
+npm_link_all_packages(name = "node_modules")
+
+# The ESLint configuration with the packages that it imports. package.json marks
+# the configuration file as an ECMAScript module.
+js_library(
+    name = "eslint_config",
+    srcs = [
+        "eslint.config.js",
+        "package.json",
+    ],
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":node_modules/@eslint/js",
+        ":node_modules/eslint",
+        ":node_modules/eslint-plugin-jsdoc",
+        ":node_modules/typescript-eslint",
+    ],
+)
+
+# Gazelle writes the BUILD.bazel files of the Go packages.
+#
+# gazelle:prefix github.com/kon72/aip160
+# gazelle:exclude javascript
+gazelle(name = "gazelle")
+
+# Fails when `bazel run //:gazelle` would change a BUILD.bazel file.
+gazelle_test(
+    name = "gazelle_test",
+    size = "small",
+    workspace = "//:MODULE.bazel",
+)
+
+# Runs the default `go vet` analyzers on every Go compilation. MODULE.bazel
+# registers this target.
+nogo(
+    name = "nogo",
+    vet = True,
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,64 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@aspect_rules_js//npm:defs.bzl", "npm_package")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_config")
+load("@bazel_lib//lib:copy_file.bzl", "copy_file")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+
+npm_link_all_packages(name = "node_modules")
+
+# tsc reads "type": "module" from package.json, and Node.js resolves the package
+# name through its "exports" map.
+js_library(
+    name = "package_json",
+    srcs = ["package.json"],
+    visibility = ["//javascript/filter:__pkg__"],
+)
+
+ts_config(
+    name = "tsconfig_build",
+    src = "tsconfig-build.json",
+    visibility = ["//javascript/filter:__pkg__"],
+)
+
+ts_config(
+    name = "tsconfig_test",
+    src = "tsconfig-test.json",
+    visibility = ["//javascript/filter:__pkg__"],
+    deps = [":tsconfig_build"],
+)
+
+# ESLint reads this file.
+ts_config(
+    name = "tsconfig",
+    src = "tsconfig.json",
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [":tsconfig_test"],
+)
+
+copy_file(
+    name = "license",
+    src = "//:LICENSE",
+    out = "LICENSE",
+)
+
+npm_package(
+    name = "pkg",
+    srcs = [
+        "README.md",
+        ":license",
+        ":package_json",
+        "//javascript/filter",
+    ],
+    package = "aip160",
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]) + ["//javascript/filter:all_files"],
+    visibility = ["//:__subpackages__"],
+)
