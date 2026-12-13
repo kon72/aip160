@@ -88,8 +88,9 @@ package, and `bazel test //...` does not check its format. The lint tests stay
 out of the library packages, so that a module that depends on aip160 can load
 those packages without rules_lint.
 
-The targets in `javascript/BUILD.bazel` are handwritten. They find the sources
-with `glob`, so a new TypeScript file needs no change there.
+The targets in `javascript/filter/BUILD.bazel` are handwritten. They find the
+sources with `glob`, so they need no change for a new TypeScript file in that
+directory.
 
 Each package also has a handwritten `all_files` target that holds its files,
 and its parent package lists that target. The tests that check every file take
