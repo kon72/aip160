@@ -9,11 +9,16 @@ errors, and write the same canonical forms.
 Both libraries follow the [filter syntax specification](docs/spec.md), which
 decides what AIP-160 leaves open and defines the canonical form of a filter.
 
+To try a filter in your browser, open the [playground]. It shows whether the
+TypeScript package accepts the filter, and it shows the canonical form and the
+tree of the filter.
+
 The two packages share one version number, and the [releases page][releases]
 lists the changes of each version. Until version 1.0.0, an incompatible change
 raises the second number, as in 0.2.0.
 
 [AIP-160]: https://google.aip.dev/160
+[playground]: https://kon72.github.io/aip160/
 [releases]: https://github.com/kon72/aip160/releases
 
 <a id="go"></a>
@@ -97,6 +102,7 @@ Path           | Content
 `javascript/`  | The TypeScript package `aip160`
 `conformance/` | The test data that both libraries run, and the differential test
 `docs/`        | The filter syntax specification
+`playground/`  | The playground, which GitHub Pages serves
 `tools/`       | The format targets, the lint targets, and the fuzzing scripts
 
 <a id="development"></a>

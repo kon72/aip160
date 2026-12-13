@@ -7,7 +7,7 @@ dependencies and uses no Node.js API, so it also runs in browsers.
 The package follows the [filter syntax specification], which decides what
 AIP-160 leaves open and defines the canonical form of a filter. The
 [repository] also has a Go package, and both packages pass the same conformance
-tests.
+tests. To try a filter in your browser, open the [playground].
 
 <a id="install"></a>
 
@@ -121,5 +121,6 @@ version 1.0.0, an incompatible change raises the second number, as in 0.2.0.
 [AIP-160]: https://google.aip.dev/160
 [ERROR-1]: https://github.com/kon72/aip160/blob/main/docs/spec.md#error-1
 [filter syntax specification]: https://github.com/kon72/aip160/blob/main/docs/spec.md
+[playground]: https://kon72.github.io/aip160/
 [releases page]: https://github.com/kon72/aip160/releases
 [repository]: https://github.com/kon72/aip160
