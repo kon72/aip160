@@ -5,7 +5,8 @@
 ## Scope
 
 This policy covers the Go package, the TypeScript package, and the conformance
-data in this repository. The project has no releases.
+data in this repository. The maintainers release security fixes in the next
+version and do not backport them to earlier versions.
 
 <a id="report"></a>
 
