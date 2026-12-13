@@ -1,0 +1,147 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_config", "ts_project")
+load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("//javascript:js_test.bzl", "js_test")
+
+npm_link_all_packages(name = "node_modules")
+
+# tsc and Node.js read "type": "module" from package.json.
+js_library(
+    name = "package_json",
+    srcs = ["package.json"],
+)
+
+ts_config(
+    name = "tsconfig_build",
+    src = "tsconfig-build.json",
+    deps = ["//javascript:tsconfig_build"],
+)
+
+ts_config(
+    name = "tsconfig_test",
+    src = "tsconfig-test.json",
+    deps = [":tsconfig_build"],
+)
+
+# ESLint reads this file.
+ts_config(
+    name = "tsconfig",
+    src = "tsconfig.json",
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [":tsconfig_test"],
+)
+
+ts_project(
+    name = "playground",
+    srcs = [
+        "main.ts",
+        "model.ts",
+    ],
+    declaration = True,
+    source_map = True,
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    transpiler = "tsc",
+    tsconfig = ":tsconfig_build",
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":package_json",
+        "//javascript/filter",
+    ],
+)
+
+ts_project(
+    name = "playground_test_lib",
+    testonly = True,
+    srcs = [
+        "model_test.ts",
+        "site_test.ts",
+    ],
+    declaration = True,
+    source_map = True,
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    transpiler = "tsc",
+    tsconfig = ":tsconfig_test",
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":node_modules/@types/node",
+        ":package_json",
+        ":playground",
+        "//javascript/filter",
+        "//javascript/filter:filter_test_lib",
+    ],
+)
+
+js_test(
+    name = "model_test",
+    size = "small",
+    data = [":playground_test_lib"],
+    entry_point = "model_test.js",
+)
+
+js_test(
+    name = "site_test",
+    size = "small",
+    data = [
+        ":playground_test_lib",
+        ":site",
+    ],
+    entry_point = "site_test.js",
+)
+
+copy_to_directory(
+    name = "fonts",
+    srcs = [":node_modules/@fontsource/roboto/dir"],
+    include_srcs_patterns = [
+        "LICENSE",
+        "files/roboto-latin-400-normal.woff2",
+        "files/roboto-latin-500-normal.woff2",
+    ],
+    replace_prefixes = {
+        "LICENSE": "OFL.txt",
+        "files/": "",
+    },
+    root_paths = ["**/@fontsource/roboto"],
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+)
+
+# The files that .github/workflows/pages.yaml publishes. The modules keep their
+# paths from the repository, so their relative imports resolve.
+copy_to_directory(
+    name = "site",
+    srcs = [
+        "index.html",
+        "playground.css",
+        ":fonts",
+        ":playground",
+        "//javascript/filter",
+    ],
+    exclude_srcs_patterns = ["**/*.d.ts"],
+    # GitHub Pages rejects an archive with links.
+    hardlink = "off",
+    replace_prefixes = {
+        "playground/fonts/": "fonts/",
+        "playground/index.html": "index.html",
+        "playground/playground.css": "playground.css",
+    },
+    root_paths = [],
+)
+
+filegroup(
+    name = "all_files",
+    testonly = True,
+    srcs = glob(["**"]),
+    visibility = ["//:__subpackages__"],
+)

@@ -3,6 +3,7 @@
 
 packages:
   - javascript
+  - playground
 
 allowBuilds: {}
 

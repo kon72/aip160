@@ -42,11 +42,12 @@ markdownlint_bin.markdownlint_cli2_binary(
 
 # `bazel run //:format` rewrites the files of the workspace in place.
 #
-# Prettier also formats TypeScript and JSON. markdownlint-cli2 takes the place
-# of Prettier for Markdown, and its check mode reports every rule violation, not
-# only the ones that it can fix.
+# Prettier also formats TypeScript, JSON, and CSS. markdownlint-cli2 takes the
+# place of Prettier for Markdown, and its check mode reports every rule
+# violation, not only the ones that it can fix.
 format_multirun(
     name = "format",
+    css = ":prettier",
     go = ":golangci_lint",
     go_fix_args = ["fmt"],
     javascript = ":prettier",
@@ -79,6 +80,7 @@ alias(
 # Go file that is not formatted.
 format_test(
     name = "format_test",
+    css = ":prettier",
     fix_target = ":format",
     javascript = ":prettier",
     markdown = ":markdownlint",

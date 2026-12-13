@@ -52,8 +52,9 @@ eslint = lint_eslint_aspect(
     binary = Label("//tools/lint:eslint"),
     configs = [
         Label("//:eslint_config"),
-        # The project service of typescript-eslint reads this file.
+        # The project service of typescript-eslint reads these files.
         Label("//javascript:tsconfig"),
+        Label("//playground:tsconfig"),
     ],
 )
 

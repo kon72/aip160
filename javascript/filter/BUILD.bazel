@@ -27,6 +27,7 @@ ts_project(
     tsconfig = "//javascript:tsconfig_build",
     visibility = [
         "//javascript:__pkg__",
+        "//playground:__pkg__",
         "//tools/lint:__pkg__",
     ],
     deps = ["//javascript:package_json"],
@@ -52,6 +53,7 @@ ts_project(
     tsconfig = "//javascript:tsconfig_test",
     visibility = [
         "//javascript:__pkg__",
+        "//playground:__pkg__",
         "//tools/lint:__pkg__",
     ],
     deps = [

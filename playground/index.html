@@ -1,0 +1,78 @@
+<!doctype html>
+<!--
+ Copyright 2026 Taisei Kon
+ SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self';
+            font-src 'self'; img-src data:; base-uri 'none';
+            form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description"
+        content="Parse AIP-160 filter expressions in your browser with the
+            TypeScript package aip160.">
+    <title>AIP-160 filter playground</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="playground.css">
+    <script type="module" src="playground/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>AIP-160 filter playground</h1>
+      <p>Type an <a href="https://google.aip.dev/160">AIP-160</a> filter to see
+        how the TypeScript package
+        <a href="https://www.npmjs.com/package/aip160">aip160</a> parses it.</p>
+    </header>
+    <main>
+      <label for="filter-input">Filter</label>
+      <textarea id="filter-input" rows="3" spellcheck="false"
+          autocapitalize="off" autocomplete="off"
+          aria-describedby="filter-hint"></textarea>
+      <p id="filter-hint" class="hint">The address of the page holds the
+        filter, so a link to the page shows the same filter.</p>
+      <label for="example-select">Example from AIP-160</label>
+      <select id="example-select">
+        <option value="">Select an example</option>
+      </select>
+      <noscript>
+        <p>The playground needs JavaScript.</p>
+      </noscript>
+      <p class="status" data-output="status" role="status"></p>
+      <section data-output="error" hidden>
+        <h2>Error span</h2>
+        <p>The highlight marks the span of the error. When the filter ends too
+          early, a highlighted space marks its end.</p>
+        <pre data-output="error-span"></pre>
+      </section>
+      <div data-output="results" hidden>
+        <section>
+          <h2>Canonical form</h2>
+          <p>The filter as <code>format</code> writes its tree.</p>
+          <pre data-output="canonical"></pre>
+        </section>
+        <section>
+          <h2>Syntax tree</h2>
+          <p>The nodes that <code>parse</code> returns. Each span counts UTF-16
+            code units from the start of the filter.</p>
+          <pre data-output="tree"></pre>
+          <details>
+            <summary>Tree as JSON</summary>
+            <pre data-output="json"></pre>
+          </details>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <p>The page parses filters in your browser and sends them nowhere. It
+        runs the package from the main branch of
+        <a href="https://github.com/kon72/aip160">kon72/aip160</a>, which
+        follows the
+        <a href="https://github.com/kon72/aip160/blob/main/docs/spec.md">filter
+        syntax specification</a>.</p>
+    </footer>
+  </body>
+</html>

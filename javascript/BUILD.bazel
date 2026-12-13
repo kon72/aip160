@@ -21,7 +21,10 @@ js_library(
 ts_config(
     name = "tsconfig_build",
     src = "tsconfig-build.json",
-    visibility = ["//javascript/filter:__pkg__"],
+    visibility = [
+        "//javascript/filter:__pkg__",
+        "//playground:__pkg__",
+    ],
 )
 
 ts_config(

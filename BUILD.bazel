@@ -38,6 +38,7 @@ filegroup(
         "//conformance:all_files",
         "//go:all_files",
         "//javascript:all_files",
+        "//playground:all_files",
         "//tools:all_files",
     ],
     tags = ["lint-with-vale"],
@@ -81,6 +82,7 @@ js_library(
 #
 # gazelle:prefix github.com/kon72/aip160
 # gazelle:exclude javascript
+# gazelle:exclude playground
 gazelle(name = "gazelle")
 
 # Fails when `bazel run //:gazelle` would change a BUILD.bazel file.

@@ -1,0 +1,174 @@
+/**
+ * Copyright 2026 Taisei Kon
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Roboto, the typeface of the Material Design 3 type roles in Angular Material
+ * 22.3.3. Each font below has a comment that names its role.
+ */
+@font-face {
+  font-display: swap;
+  font-family: Roboto;
+  font-weight: 400;
+  src: url('fonts/roboto-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: Roboto;
+  font-weight: 500;
+  src: url('fonts/roboto-latin-500-normal.woff2') format('woff2');
+}
+
+/*
+ * Material Design 3 color roles from the azure palette of Angular Material
+ * 22.3.3, with the tone that its system tokens give each role.
+ */
+:root {
+  --md-sys-color-error: light-dark(#ba1a1a, #ffb4ab);
+  --md-sys-color-error-container: light-dark(#ffdad6, #93000a);
+  --md-sys-color-on-error-container: light-dark(#93000a, #ffdad6);
+  --md-sys-color-on-surface: light-dark(#1a1b1f, #e3e2e6);
+  --md-sys-color-on-surface-variant: light-dark(#44474e, #e0e2ec);
+  --md-sys-color-outline: light-dark(#74777f, #8e9099);
+  --md-sys-color-outline-variant: light-dark(#c4c6d0, #44474e);
+  --md-sys-color-primary: light-dark(#005cbb, #abc7ff);
+  --md-sys-color-secondary: light-dark(#565e71, #bec6dc);
+  --md-sys-color-surface: light-dark(#faf9fd, #121316);
+  --md-sys-color-surface-container: light-dark(#efedf0, #1f2022);
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  /* Body medium, as in the styles that ng add @angular/material writes. */
+  font:
+    400 0.875rem / 1.25rem Roboto,
+    sans-serif;
+  letter-spacing: 0.016rem;
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 1rem;
+}
+
+a {
+  color: var(--md-sys-color-primary);
+}
+
+/* The focus ring of Material Web. */
+:focus-visible {
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+select,
+textarea {
+  font-family: ui-monospace, monospace;
+}
+
+h1 {
+  /* Headline medium. */
+  font:
+    400 1.75rem / 2.25rem Roboto,
+    sans-serif;
+  letter-spacing: 0;
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  /* Title large. */
+  font:
+    400 1.375rem / 1.75rem Roboto,
+    sans-serif;
+  letter-spacing: 0;
+  margin: 1.5rem 0 0.25rem;
+}
+
+label {
+  display: block;
+  /* Label large. */
+  font:
+    500 0.875rem / 1.25rem Roboto,
+    sans-serif;
+  letter-spacing: 0.006rem;
+  margin-top: 1rem;
+}
+
+select,
+textarea {
+  background: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 4px;
+  color: var(--md-sys-color-on-surface);
+}
+
+textarea {
+  box-sizing: border-box;
+  font-size: 1rem;
+  padding: 0.5rem;
+  resize: vertical;
+  width: 100%;
+}
+
+select {
+  font-size: 1rem;
+  max-width: 100%;
+}
+
+pre {
+  background: var(--md-sys-color-surface-container);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+}
+
+mark {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+footer {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  /* Body small. */
+  font:
+    400 0.75rem / 1rem Roboto,
+    sans-serif;
+  letter-spacing: 0.025rem;
+  margin-top: 2rem;
+}
+
+.empty::before {
+  content: '\a0';
+}
+
+.hint {
+  color: var(--md-sys-color-on-surface-variant);
+  /* Body small. */
+  font:
+    400 0.75rem / 1rem Roboto,
+    sans-serif;
+  letter-spacing: 0.025rem;
+  margin: 0.25rem 0 0;
+}
+
+.invalid {
+  color: var(--md-sys-color-error);
+}
+
+.status {
+  /* Title medium. */
+  font:
+    500 1rem / 1.5rem Roboto,
+    sans-serif;
+  letter-spacing: 0.009rem;
+}
+
+.valid {
+  color: var(--md-sys-color-primary);
+}

@@ -28,6 +28,8 @@ eslint_test(
         "//javascript:package_test_lib",
         "//javascript/filter",
         "//javascript/filter:filter_test_lib",
+        "//playground",
+        "//playground:playground_test_lib",
     ],
     tags = ["lint"],
     # On Windows, the native launcher of rules_js 3.6.1 does not write the exit

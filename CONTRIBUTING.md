@@ -40,9 +40,10 @@ your own installations of Go 1.26 or later and of Node.js 22 or later.
 ## Build and test
 
 Task                           | Command
------------------------------- | ------------------
+------------------------------ | -------------------------------
 Build and test everything      | `bazel test //...`
 Test the Go code without Bazel | `go test ./...`
+Build the playground           | `bazel build //playground:site`
 
 `bazel test //...` runs the unit tests, the conformance tests, the differential
 test, the format checks, and the lint checks.
@@ -58,6 +59,18 @@ The `package_test` targets in `//javascript` check the npm package as a user
 gets it. They pack the package with npm, check the archive with `publint` and
 `@arethetypeswrong/core`, install it in an empty project, and run the
 conformance tests against the installed copy.
+
+The playground in `playground/` is a web page that parses filters with the
+TypeScript library. Its site target writes the page and the compiled modules to
+`bazel-bin/playground/site`. To preview the page, serve that directory with a
+local web server, such as the one of Python:
+
+```shell
+python3 -m http.server --directory bazel-bin/playground/site
+```
+
+Then open `http://localhost:8000/`. The `site_test` targets check that each
+address in the page and each import of a module names a file of the site.
 
 <a id="format-and-lint"></a>
 
@@ -109,15 +122,15 @@ repository root that has no `BUILD.bazel` file, add the directory to
 
 ## Change a dependency
 
-Dependency                  | Where the version lives                   | After a change
---------------------------- | ----------------------------------------- | ---------------------------------------------
-Bazel                       | `.bazelversion`                           | `bazel run //tools:preset.update`
-Bazel rule sets, Node.js    | `MODULE.bazel`                            | `bazel mod tidy`
-Go SDK, Go packages         | `go.mod`                                  | `bazel mod tidy`, then `bazel run //:gazelle`
-npm packages, pnpm          | `package.json`, `javascript/package.json` | `pnpm install`
-Tools from release binaries | `tools/multitool.lock.json`               | None
-Vale style package          | `MODULE.bazel` and `.vale.ini`            | `vale sync`
-GitHub Actions              | The `uses` lines in `.github/workflows/`  | None
+Dependency                  | Where the version lives                                              | After a change
+--------------------------- | -------------------------------------------------------------------- | ---------------------------------------------
+Bazel                       | `.bazelversion`                                                      | `bazel run //tools:preset.update`
+Bazel rule sets, Node.js    | `MODULE.bazel`                                                       | `bazel mod tidy`
+Go SDK, Go packages         | `go.mod`                                                             | `bazel mod tidy`, then `bazel run //:gazelle`
+npm packages, pnpm          | `package.json`, `javascript/package.json`, `playground/package.json` | `pnpm install`
+Tools from release binaries | `tools/multitool.lock.json`                                          | None
+Vale style package          | `MODULE.bazel` and `.vale.ini`                                       | `vale sync`
+GitHub Actions              | The `uses` lines in `.github/workflows/`                             | None
 
 Commit the files that these commands update. CI fails when one of them is stale.
 
@@ -198,6 +211,10 @@ File                                    | Notes
 `javascript/tsconfig-build.json`        | Compiles the library alone, without the Node.js types, so that it cannot use a Node.js API. Bazel builds the npm package with it.
 `javascript/tsconfig-test.json`         | Adds the Node.js types and the test sources. Bazel compiles the tests with it.
 `javascript/tsconfig.json`              | Editors and ESLint read this file. With `noEmit`, `tsc -p javascript` checks the types and writes no file.
+`playground/package.json`               | Makes the playground a package of the pnpm workspace, so that its tests get the Node.js types.
+`playground/tsconfig-build.json`        | Adds the DOM types to `javascript/tsconfig-build.json` for the modules of the page. Bazel builds the site with it.
+`playground/tsconfig-test.json`         | Adds the Node.js types and the test sources. Bazel compiles the tests with it.
+`playground/tsconfig.json`              | Editors and ESLint read this file. With `noEmit`, `tsc -p playground` checks the types and writes no file.
 `.github/release-please-config.json`    | The `go` release type writes only the changelog, so `extra-files` names `javascript/package.json` for the version of the npm package. `initial-version` makes the first release 0.1.0, and `bump-minor-pre-major` keeps an incompatible change below version 1.0.0.
 `.github/.release-please-manifest.json` | Holds the version of the last release, which release-please updates in the release pull request.
 
