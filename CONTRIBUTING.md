@@ -243,6 +243,10 @@ versions.
 Every night, `.github/workflows/fuzz.yaml` fuzzes the Go targets for longer,
 runs the property tests with more inputs, and opens an issue when it fails.
 
+On every push to `main`, `.github/workflows/pages.yaml` builds and tests the
+playground and publishes it to GitHub Pages, at
+<https://kon72.github.io/aip160/>.
+
 <a id="pull-requests"></a>
 
 ## Send a pull request
