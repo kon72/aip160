@@ -127,6 +127,11 @@ TypeScript | `bazel test //javascript/filter:conformance_test_node24` | None
 
 The TypeScript library has one such target for each of Node.js 22, 24, and 26.
 
+Another implementation does not need the whole repository. Each [release] has
+the archive `aip160-conformance-X.Y.Z.tar.gz`, where X.Y.Z is the version. The
+archive holds `testdata/`, `schema/`, this README, and the specification, at
+their paths in the repository, so the links in this README also work there.
+
 A runner for another implementation follows the same rules as these two:
 
 1.  Load every file under `testdata/`. Fail on a file that is not a test file
@@ -147,6 +152,8 @@ A runner for another implementation follows the same rules as these two:
     also has `canonical`, the canonical form of the result must equal it. When
     the test has `error`, the parse must fail with that code and span.
 6.  Report each test by its ID, so that a person can select one test.
+
+[release]: https://github.com/kon72/aip160/releases
 
 <a id="expected-failures"></a>
 

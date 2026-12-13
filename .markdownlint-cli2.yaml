@@ -34,6 +34,10 @@ config:
   # Nested lists indent by 4 columns.
   MD007:
     indent: 4
+  # A Go code block keeps the tabs of gofmt.
+  MD010:
+    ignore_code_languages:
+      - go
   # A line has at most 80 columns, code blocks included. The guide exempts
   # tables and headings. The rule itself exempts a line whose overflow has no
   # whitespace, such as a long URL.
