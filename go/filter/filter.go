@@ -3,7 +3,7 @@
 
 // Package filter parses and formats AIP-160 filter expressions.
 //
-// [Parse] follows the specification in docs/spec.md of the repository, which
+// [Parse] follows the [specification] in docs/spec.md of the repository, which
 // decides what AIP-160 leaves open. It returns a tree of [Node] values, and
 // each node records its byte offsets in the source. [Format] writes the
 // canonical form of a tree, which the specification also defines.
@@ -11,6 +11,7 @@
 // For the definition of the filtering language, see [AIP-160].
 //
 // [AIP-160]: https://google.aip.dev/160
+// [specification]: https://github.com/kon72/aip160/blob/main/docs/spec.md
 package filter
 
 import (

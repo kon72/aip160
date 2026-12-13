@@ -22,6 +22,7 @@ go_test(
     size = "small",
     srcs = [
         "conformance_test.go",
+        "example_test.go",
         "filter_test.go",
         "fuzz_test.go",
         "printer_test.go",
