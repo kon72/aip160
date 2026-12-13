@@ -1,0 +1,111 @@
+# Copyright 2026 Taisei Kon
+# SPDX-License-Identifier: Apache-2.0
+
+# Releases both packages. On every push to the main branch, release-please
+# updates a pull request that holds the next version and its changelog. When
+# someone merges that pull request, release-please creates the tag and the
+# GitHub release. The other jobs then publish the npm package, ask the Go
+# module proxy for the new version, and attach the conformance tests to the
+# release.
+
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release pull request
+    if: github.repository == 'kon72/aip160'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Pushes the release branch, the tag, and the release.
+      issues: write # Labels the release pull request.
+      pull-requests: write # Opens and updates the release pull request.
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      sha: ${{ steps.release.outputs.sha }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+        id: release
+        with:
+          config-file: .github/release-please-config.json
+          manifest-file: .github/.release-please-manifest.json
+
+  npm:
+    name: Publish to npm
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # npm takes the OIDC token of the job as its credential.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      - name: Test the package
+        run: bazel test --config=ci //javascript/...
+      - name: Publish the package
+        run: bazel run --config=ci //javascript:pkg.publish
+
+  go:
+    name: Publish to the Go module proxy
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+    steps:
+      # The tag is the release of the Go module. The request makes the proxy
+      # fetch the new version, and pkg.go.dev shows the versions that the proxy
+      # has.
+      - name: Request the version from the proxy
+        run: |
+          curl --fail --silent --show-error --retry 5 \
+            "https://proxy.golang.org/github.com/kon72/aip160/@v/${TAG}.info"
+
+  conformance:
+    name: Attach the conformance tests
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # Uploads the archive to the release.
+    env:
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+      - name: Build the archive
+        run: |
+          name="aip160-conformance-${TAG#v}"
+          git archive --format=tar.gz --prefix="${name}/" \
+            --output="${name}.tar.gz" HEAD \
+            LICENSE conformance/README.md conformance/schema \
+            conformance/testdata docs/spec.md
+      - name: Attach the archive to the release
+        run: |
+          gh release upload "${TAG}" "aip160-conformance-${TAG#v}.tar.gz" \
+            --repo "${GITHUB_REPOSITORY}"
+        env:
+          GH_TOKEN: ${{ github.token }}

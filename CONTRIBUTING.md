@@ -1,7 +1,7 @@
 # Contribute to aip160
 
-This guide describes how to build, test, format, and lint the repository, and
-which style rules a change follows.
+This guide describes how to build, test, format, and lint the repository, which
+style rules a change follows, and how a release happens.
 
 <a id="setup"></a>
 
@@ -191,13 +191,15 @@ and `.bazelrc`. Copy the header from an existing file of the same type.
 The JSON guide forbids comments, so the JSON configuration files have none. The
 explanations are here:
 
-File                             | Notes
--------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------
-`.prettierrc.json`               | The four options come from gts, the Google TypeScript style package
-`package.json`                   | Holds the development tools. The ESLint report format of rules_lint needs `chalk`, and `packageManager` carries the hash that Bazel checks.
-`javascript/tsconfig-build.json` | Compiles the library alone, without the Node.js types, so that it cannot use a Node.js API. Bazel builds the npm package with it.
-`javascript/tsconfig-test.json`  | Adds the Node.js types and the test sources. Bazel compiles the tests with it.
-`javascript/tsconfig.json`       | Editors and ESLint read this file. With `noEmit`, `tsc -p javascript` checks the types and writes no file.
+File                                    | Notes
+--------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+`.prettierrc.json`                      | The four options come from gts, the Google TypeScript style package
+`package.json`                          | Holds the development tools. The ESLint report format of rules_lint needs `chalk`, and `packageManager` carries the hash that Bazel checks.
+`javascript/tsconfig-build.json`        | Compiles the library alone, without the Node.js types, so that it cannot use a Node.js API. Bazel builds the npm package with it.
+`javascript/tsconfig-test.json`         | Adds the Node.js types and the test sources. Bazel compiles the tests with it.
+`javascript/tsconfig.json`              | Editors and ESLint read this file. With `noEmit`, `tsc -p javascript` checks the types and writes no file.
+`.github/release-please-config.json`    | The `go` release type writes only the changelog, so `extra-files` names `javascript/package.json` for the version of the npm package. `initial-version` makes the first release 0.1.0, and `bump-minor-pre-major` keeps an incompatible change below version 1.0.0.
+`.github/.release-please-manifest.json` | Holds the version of the last release, which release-please updates in the release pull request.
 
 <a id="vscode"></a>
 
@@ -232,3 +234,45 @@ Before you send a pull request, do the following:
 
 1.  To format every file, run `bazel run //:format`.
 2.  To build and test everything, run `bazel test //...`.
+3.  Write the commit messages and the title of the pull request in the
+    [Conventional Commits] format, such as
+    `feat: add Go and TypeScript libraries for AIP-160 filters`. The type of a
+    commit decides whether the commit causes a release, as
+    [Release a version](#release) describes.
+
+[Conventional Commits]: https://www.conventionalcommits.org/en/v1.0.0/
+
+<a id="release"></a>
+
+## Release a version
+
+The Go package and the npm package share one version, and
+`.github/workflows/release.yaml` releases them together:
+
+1.  On every push to `main`, [release-please] updates the release pull request.
+    It takes the next version and the changelog from the commit messages since
+    the last release. A `fix`, `perf`, or `revert` commit raises the patch
+    version, and a `feat` commit raises the minor version. Until version
+    1.0.0, a commit that marks an incompatible change, as in `feat!:`, also
+    raises the minor version. A commit of another type, such as `docs`,
+    `build`, or `ci`, causes no release.
+2.  A maintainer approves the workflow runs of the release pull request, so
+    that CI checks it. GitHub holds these runs back, because a workflow opened
+    the pull request.
+3.  A maintainer merges the release pull request. Both
+    [expected-failure lists](conformance/README.md#expected-failures) must be
+    empty at that time. The workflow then creates the tag `vX.Y.Z` and the
+    GitHub release, publishes the npm package, asks the Go module proxy for the
+    new version, and attaches the archive of the conformance tests to the
+    release.
+
+The tag is the release of the Go module. The workflow publishes the npm package
+with `bazel run //javascript:pkg.publish`, and npm accepts it without a token,
+because the package names the workflow as a [trusted publisher]. When the
+publish job fails, fix the cause and run the job again.
+
+`CHANGELOG.md` comes from release-please, so the formatter and the linters skip
+that file. Do not edit it by hand.
+
+[release-please]: https://github.com/googleapis/release-please
+[trusted publisher]: https://docs.npmjs.com/trusted-publishers

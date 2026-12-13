@@ -20,6 +20,8 @@ gitignore: '.gitignore'
 # out of them.
 ignores:
   - 'bazel-*/**'
+  # release-please writes the changelog.
+  - 'CHANGELOG.md'
 
 config:
   default: true

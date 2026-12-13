@@ -54,6 +54,7 @@ npm_package(
         "//javascript/filter",
     ],
     package = "aip160",
+    publishable = True,
     visibility = ["//visibility:public"],
 )
 
