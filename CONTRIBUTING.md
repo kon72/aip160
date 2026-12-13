@@ -54,6 +54,11 @@ has one test target for each of Node.js 22, 24, and 26, and the name of the
 target ends in the version, as in `//javascript/filter:filter_test_node22`.
 `MODULE.bazel` pins the three releases.
 
+The `package_test` targets in `//javascript` check the npm package as a user
+gets it. They pack the package with npm, check the archive with `publint` and
+`@arethetypeswrong/core`, install it in an empty project, and run the
+conformance tests against the installed copy.
+
 <a id="format-and-lint"></a>
 
 ## Format and lint

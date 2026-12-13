@@ -3,9 +3,10 @@
 
 load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@aspect_rules_js//npm:defs.bzl", "npm_package")
-load("@aspect_rules_ts//ts:defs.bzl", "ts_config")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_config", "ts_project")
 load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@npm//:defs.bzl", "npm_link_all_packages")
+load(":js_test.bzl", "js_test")
 
 npm_link_all_packages(name = "node_modules")
 
@@ -54,6 +55,35 @@ npm_package(
     ],
     package = "aip160",
     visibility = ["//visibility:public"],
+)
+
+ts_project(
+    name = "package_test_lib",
+    testonly = True,
+    srcs = ["package_test.ts"],
+    declaration = True,
+    source_map = True,
+    transpiler = "tsc",
+    tsconfig = ":tsconfig_test",
+    visibility = ["//tools/lint:__pkg__"],
+    deps = [
+        ":node_modules/@arethetypeswrong/core",
+        ":node_modules/@types/node",
+        ":node_modules/publint",
+        ":package_json",
+        "//javascript/filter:filter_test_lib",
+    ],
+)
+
+js_test(
+    name = "package_test",
+    size = "small",
+    data = [
+        ":package_test_lib",
+        ":pkg",
+    ],
+    entry_point = "package_test.js",
+    include_npm = True,
 )
 
 filegroup(

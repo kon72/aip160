@@ -38,6 +38,10 @@ ts_project(
     name = "filter_test_lib",
     testonly = True,
     srcs = TEST_SRCS,
+    data = [
+        "testdata/expected_failures.txt",
+        "//conformance:testdata",
+    ],
     declaration = True,
     source_map = True,
     target_compatible_with = select({
@@ -46,7 +50,10 @@ ts_project(
     }),
     transpiler = "tsc",
     tsconfig = "//javascript:tsconfig_test",
-    visibility = ["//tools/lint:__pkg__"],
+    visibility = [
+        "//javascript:__pkg__",
+        "//tools/lint:__pkg__",
+    ],
     deps = [
         ":filter",
         "//javascript:node_modules/@types/node",
@@ -63,11 +70,7 @@ ts_project(
     js_test(
         name = src.removesuffix(".ts").replace("/", "_"),
         size = "small",
-        data = [
-            "testdata/expected_failures.txt",
-            ":filter_test_lib",
-            "//conformance:testdata",
-        ],
+        data = [":filter_test_lib"],
         entry_point = src.removesuffix(".ts") + ".js",
     )
     for src in TEST_SRCS

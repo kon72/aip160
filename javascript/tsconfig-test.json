@@ -3,5 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
+  "include": ["filter", "package_test.ts"],
   "exclude": []
 }
