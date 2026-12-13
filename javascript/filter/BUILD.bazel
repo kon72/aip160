@@ -1,8 +1,9 @@
 # Copyright 2026 Taisei Kon
 # SPDX-License-Identifier: Apache-2.0
 
-load("@aspect_rules_js//js:defs.bzl", "js_binary", "js_test")
+load("@aspect_rules_js//js:defs.bzl", "js_binary")
 load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("//javascript:js_test.bzl", "js_test")
 
 LIB_SRCS = glob(
     ["**/*.ts"],
@@ -16,19 +17,6 @@ TEST_SRCS = glob(
     ["**/*.ts"],
     exclude = LIB_SRCS,
 )
-
-NODE_VERSIONS = [
-    "node22",
-    "node24",
-    "node26",
-]
-
-NODE_PLATFORMS = {
-    "@bazel_tools//src/conditions:darwin_arm64": "darwin_arm64",
-    "@bazel_tools//src/conditions:darwin_x86_64": "darwin_amd64",
-    "@bazel_tools//src/conditions:linux_aarch64": "linux_arm64",
-    "@bazel_tools//src/conditions:linux_x86_64": "linux_amd64",
-}
 
 ts_project(
     name = "filter",
@@ -73,10 +61,7 @@ ts_project(
 # "/", and then the name of the toolchain, as in filter_test_node22.
 [
     js_test(
-        name = "%s_%s" % (
-            src.removesuffix(".ts").replace("/", "_"),
-            node,
-        ),
+        name = src.removesuffix(".ts").replace("/", "_"),
         size = "small",
         data = [
             "testdata/expected_failures.txt",
@@ -84,19 +69,9 @@ ts_project(
             "//conformance:testdata",
         ],
         entry_point = src.removesuffix(".ts") + ".js",
-        node_options = ["--enable-source-maps"],
-        node_toolchain = select({
-            condition: "@%s_%s//:toolchain" % (node, platform)
-            for condition, platform in NODE_PLATFORMS.items()
-        }),
-        target_compatible_with = select({
-            "@platforms//os:windows": ["@platforms//:incompatible"],
-            "//conditions:default": [],
-        }),
     )
     for src in TEST_SRCS
     if src.endswith("_test.ts")
-    for node in NODE_VERSIONS
 ]
 
 # The TypeScript testee of the differential test in //conformance.
