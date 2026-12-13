@@ -1,6 +1,6 @@
 {
   "name": "aip160",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Parser and printer for AIP-160 filter expressions",
   "license": "Apache-2.0",
   "repository": {
